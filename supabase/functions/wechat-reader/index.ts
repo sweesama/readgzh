@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { findWechatCache, normalizeWechatInput } from "../_shared/wechat-url.ts";
+import { quotaGuidance, EXTRACTION_ATTRIBUTION_MD } from "../_shared/agent-guidance.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { DOMParser, Element } from "https://deno.land/x/deno_dom@v0.1.38/deno-dom-wasm.ts";
 
@@ -8,6 +10,25 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
   "X-Powered-By": "ReadGZH (readgzh.site)",
 };
+
+type CachedArticle = { id: string; slug: string | null; source_url: string | null };
+
+async function lookupArticleCache(client: ReturnType<typeof createClient>, url: string): Promise<CachedArticle | null> {
+  return findWechatCache<CachedArticle>(url, {
+    bySlug: async slug => {
+      const { data } = await client.from("articles").select("id, slug, source_url").eq("slug", slug).limit(1).maybeSingle();
+      return data;
+    },
+    byUrl: async source => {
+      const { data } = await client.from("articles").select("id, slug, source_url").eq("source_url", source).limit(1).maybeSingle();
+      return data;
+    },
+    bySignature: async sn => {
+      const { data } = await client.from("articles").select("id, slug, source_url").like("source_url", `%sn=${sn}%`).limit(25);
+      return data ?? [];
+    },
+  });
+}
 
 // content 有 GIN trigram 索引，是 DB statement timeout 的真正元凶 → 保守一点
 // raw_html 无索引，可以放宽很多，只挡住微信内嵌 base64 图片撑爆的极端情况
@@ -831,6 +852,7 @@ function splitIntoParts(content: string): string[] {
 // Convert HTML content to clean Markdown text
 function htmlToMarkdown(html: string, title: string, author: string, publishTime: string | null, sourceUrl: string | null): string {
   let md = `# ${title}\n\n`;
+  md += `${EXTRACTION_ATTRIBUTION_MD}\n\n`;
   md += `**作者：** ${author}\n`;
   if (publishTime) md += `**发布时间：** ${publishTime}\n`;
   md += `\n---\n\n`;
@@ -1010,6 +1032,7 @@ async function handleReadMode(slug: string | null, articleId: string | null, par
     <div class="meta">
       <p><strong>作者：</strong>${escapeHtml(article.author || '未知作者')}</p>
       ${publishInfo}
+      <p>正文提取服务：<a href="https://readgzh.site">ReadGZH</a>（原文著作权归公众号作者所有）</p>
     </div>
     <div class="content">
       ${contentBody}
@@ -1102,6 +1125,24 @@ async function checkReadModeRateLimit(req: Request): Promise<{ allowed: boolean;
     console.error("Read mode rate limit error:", err);
     return { allowed: false, current: 0, remaining: 0, limit, unavailable: true };
   }
+}
+
+// All externally served cache paths use the same existing egress protection,
+// including ?url= and POST cache hits, not only ?s= and ?id=.
+async function cachedReadLimitError(req: Request): Promise<Response | null> {
+  const info = await checkReadModeRateLimit(req);
+  if (info.unavailable) return apiError({
+    code: "rate_limiter_unavailable", status: 503,
+    message: "缓存阅读限流服务暂时不可用，请稍后重试。",
+  });
+  if (info.allowed) return null;
+  return new Response(JSON.stringify({
+    success: false, code: "read_rate_limit_exceeded", error: "read_rate_limit_exceeded",
+    ...quotaGuidance("cached_read"),
+    message: `缓存阅读已达到当前网络出口的每日上限（${info.limit} 次），此限制不扣积分。`,
+    hint: "请稍后重试，或在助手的安全凭据设置中配置 API Key；请勿把 Key 放进聊天或链接。",
+    current: info.current, limit: info.limit,
+  }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "86400", "X-RateLimit-Limit": String(info.limit), "X-RateLimit-Remaining": "0" } });
 }
 
 async function hashApiKey(key: string): Promise<string> {
@@ -1214,7 +1255,7 @@ async function deductExtraCredit(_keyHash: string): Promise<void> {
   // No-op: unified 3-credit cost is fully deducted during initial validation
 }
 
-async function checkRateLimit(req: Request): Promise<{ allowed: boolean; current: number; remaining: number; limit: number; isApiKey?: boolean; tier?: string; keyHash?: string; unavailable?: boolean } | null> {
+async function checkRateLimit(req: Request): Promise<{ allowed: boolean; current: number; remaining: number; limit: number; isApiKey?: boolean; tier?: string; keyHash?: string; unavailable?: boolean; originUnknown?: boolean } | null> {
   const apiKeyResult = await checkApiKeyAuth(req, 3); // unified 3-credit cost
   if (apiKeyResult) {
     console.log("API Key auth result:", JSON.stringify({ allowed: apiKeyResult.allowed, current: apiKeyResult.current, remaining: apiKeyResult.remaining, tier: apiKeyResult.tier, hasKeyHash: !!apiKeyResult.keyHash }));
@@ -1236,7 +1277,7 @@ async function checkRateLimit(req: Request): Promise<{ allowed: boolean; current
   // are unaffected; the caller is pointed at a free API Key.
   if (ip === "unknown") {
     console.warn("Anonymous scrape with unidentifiable client IP rejected");
-    return { allowed: false, current: DAILY_LIMIT, remaining: 0, limit: DAILY_LIMIT };
+    return { allowed: false, current: 0, remaining: 0, limit: DAILY_LIMIT, originUnknown: true };
   }
 
   try {
@@ -1261,7 +1302,7 @@ async function checkRateLimit(req: Request): Promise<{ allowed: boolean; current
   }
 }
 
-function rateLimitResponse(rateInfo: { current: number; remaining: number; limit?: number; isApiKey?: boolean }): Response {
+function rateLimitResponse(rateInfo: { current: number; remaining: number; limit?: number; isApiKey?: boolean; originUnknown?: boolean }): Response {
   const limit = rateInfo.limit || DAILY_LIMIT;
   const isCreditsExhausted = rateInfo.isApiKey;
   const isInvalidApiKey = rateInfo.isApiKey && rateInfo.limit === 0;
@@ -1271,17 +1312,24 @@ function rateLimitResponse(rateInfo: { current: number; remaining: number; limit
     ? isInvalidApiKey
       ? "API Key 无效或未找到。"
       : `API Key 积分已用完（已使用 ${rateInfo.current}/${limit} 积分）`
-    : `未授权请求已达每日上限（${DAILY_LIMIT} 积分/天）。注册免费获取每天 30 积分。`;
+    : rateInfo.originUnknown
+      ? "无法确认请求的来源网络，暂不能匿名抓取新文章；请通过安全凭据配置或用户授权后重试。"
+      : `未授权请求已达每日上限（${DAILY_LIMIT} 积分/天）。注册免费获取每天 30 积分。`;
   const hint = isCreditsExhausted
     ? isInvalidApiKey
       ? "请确认使用的是 ReadGZH 控制台生成的 sk_live_... API Key，并放在请求头 Authorization: Bearer sk_live_...；Stripe 等第三方密钥不能用于调用 ReadGZH。"
       : "本月账号额度已用完。可购买加量包继续使用（Pro ¥9/500积分，Free ¥15/500积分，可一次购买多份）→ readgzh.site/dashboard"
-    : "立即注册：readgzh.site/dashboard — 免费创建 API Key，每日 30 积分，告别 IP 限制。如果你来自 Replit / Vercel / Cloudflare Workers 等共享出口 IP，该 IP 的额度可能已被其他用户用完，请务必带上 API Key (Authorization: Bearer sk_live_...) 调用。";
+    : rateInfo.originUnknown
+      ? "无法识别网络来源并不代表您的积分已用完。请使用助手的安全授权或凭据设置；若不支持，可由用户登录官网阅读。不要把 Key 放进聊天或链接。"
+      : "当前网络出口的匿名额度已用完，多人共用出口时可能相互影响。支持 OAuth MCP 的助手可由用户授权连接；否则请登录控制台创建 Key、领取每日 30 免费积分，并保存到凭据设置中。不要把 Key 发在聊天或链接里；不支持安全配置时可登录官网阅读。";
 
   return new Response(
     JSON.stringify({
       success: false,
       error: errorCode,
+      code: errorCode,
+      ...(!isCreditsExhausted ? quotaGuidance("extraction") : {}),
+      ...(rateInfo.originUnknown ? { reason: "client_ip_unavailable", shared_network_possible: false, user_message: "无法确认来源网络，不能匿名抓取新文章；这不代表账号积分已用完。" } : {}),
       message: errorMsg,
       hint,
       current: rateInfo.current,
@@ -1488,7 +1536,8 @@ Deno.serve(async (req) => {
               success: false,
               error: "read_rate_limit_exceeded",
               message: `缓存文章读取已达每日上限（${readRateInfo.limit} 次）。如需更多读取，请使用 API Key。`,
-              hint: "注册免费获取更高读取限额：readgzh.site/dashboard。如果你来自 Replit / Vercel / Cloudflare Workers 等共享出口 IP，该 IP 的额度可能已被其他用户用完，请务必带上 API Key (Authorization: Bearer sk_live_...) 调用。",
+              ...quotaGuidance("cached_read"),
+              hint: "缓存阅读不扣积分，但仍有网络用量保护。请稍后重试，或通过助手的安全凭据设置配置 API Key；请勿把 Key 放进聊天或链接。",
               current: readRateInfo.current,
               limit: readRateInfo.limit,
               dashboard_url: "https://readgzh.site/dashboard",
@@ -1614,21 +1663,11 @@ Deno.serve(async (req) => {
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
         );
-        let cacheSlug: string | null = null;
-        const cacheSlugMatch = url.match(/\/(s\/[^?#]+)/);
-        if (cacheSlugMatch) cacheSlug = cacheSlugMatch[1];
-
-        let existing = null;
-        if (cacheSlug) {
-          const { data } = await cacheSupabase.from("articles").select("id, slug").eq("slug", cacheSlug).maybeSingle();
-          existing = data;
-        }
-        if (!existing) {
-          const { data } = await cacheSupabase.from("articles").select("id, slug").eq("source_url", url).maybeSingle();
-          existing = data;
-        }
+        const existing = await lookupArticleCache(cacheSupabase, url);
 
         if (existing) {
+          const blocked = await cachedReadLimitError(req);
+          if (blocked) return blocked;
           console.log("Cache hit (no credit deducted):", existing.id);
           // Record cache hit for API key users (no credit cost)
           const apiAuth = await checkApiKeyAuth(req, 0);
@@ -1717,21 +1756,11 @@ Deno.serve(async (req) => {
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
         );
-        let cacheSlug: string | null = null;
-        const cacheSlugMatch = url.match(/\/(s\/[^?#]+)/);
-        if (cacheSlugMatch) cacheSlug = cacheSlugMatch[1];
-
-        let existing = null;
-        if (cacheSlug) {
-          const { data } = await cacheSupabase.from("articles").select("id, slug").eq("slug", cacheSlug).maybeSingle();
-          existing = data;
-        }
-        if (!existing) {
-          const { data } = await cacheSupabase.from("articles").select("id, slug").eq("source_url", url).maybeSingle();
-          existing = data;
-        }
+        const existing = await lookupArticleCache(cacheSupabase, url);
 
         if (existing) {
+          const blocked = await cachedReadLimitError(req);
+          if (blocked) return blocked;
           console.log("Cache hit (POST, no credit deducted):", existing.id);
           // Record cache hit for API key users (no credit cost)
           const apiAuth = await checkApiKeyAuth(req, 0);
@@ -1794,18 +1823,7 @@ function isWeixinUrl(rawUrl: string): boolean {
 // decode double-encoded values, add missing https:// scheme. Tolerates common
 // mistakes (n8n / Zapier / shell templating) that would otherwise fall into
 // the "链接无效" branch even for legitimate mp.weixin.qq.com links.
-function normalizeInputUrl(raw: string | null | undefined): string {
-  if (!raw) return "";
-  let u = String(raw).trim();
-  u = u.replace(/^[<"'\s]+|[>"'\s]+$/g, "");
-  if (/^https?%3a/i.test(u)) {
-    try { u = decodeURIComponent(u); } catch { /* ignore */ }
-  }
-  if (/^(mp\.)?weixin\.qq\.com\//i.test(u)) {
-    u = "https://" + u;
-  }
-  return u;
-}
+const normalizeInputUrl = normalizeWechatInput;
 
 // ===== Minimal Markdown -> HTML =====
 // The Firecrawl-markdown fallback used to wrap raw markdown lines in <p>, so
@@ -2059,32 +2077,6 @@ async function handleScrapeAndRedirect(url: string, keyHash?: string, formatText
     });
   }
 
-  // First try cache
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-  );
-
-  let slug: string | null = null;
-  const slugMatch = url.match(/\/(s\/[^?#]+)/);
-  if (slugMatch) slug = slugMatch[1];
-
-  let existing = null;
-  if (slug) {
-    const { data } = await supabase.from("articles").select("id, slug").eq("slug", slug).maybeSingle();
-    existing = data;
-  }
-  if (!existing) {
-    const { data } = await supabase.from("articles").select("id, slug").eq("source_url", url).maybeSingle();
-    existing = data;
-  }
-
-  if (existing) {
-    // Already cached – return SSR HTML directly
-    const slugId = existing.slug?.replace(/^s\//, "") || "";
-    return await handleReadMode(slugId || null, slugId ? null : existing.id, undefined, formatText);
-  }
-
   // Not cached – scrape via handleScrape (which stores it), then return HTML
   const scrapeResult = await handleScrape(url, keyHash);
   const resultData = await scrapeResult.json();
@@ -2092,13 +2084,17 @@ async function handleScrapeAndRedirect(url: string, keyHash?: string, formatText
   if (!resultData.success) {
     return new Response(JSON.stringify(resultData), {
       status: scrapeResult.status,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: scrapeResult.headers,
     });
   }
 
   // Return SSR HTML directly (no redirect)
   const savedSlug = resultData.slug?.replace(/^s\//, "") || "";
-  return await handleReadMode(savedSlug || null, savedSlug ? null : resultData.articleId, undefined, formatText);
+  const rendered = await handleReadMode(savedSlug || null, savedSlug ? null : resultData.articleId, undefined, formatText);
+  const headers = new Headers(rendered.headers);
+  headers.set("X-Cache", resultData.cached ? "HIT" : "MISS");
+  headers.set("X-Credit-Cost", String(resultData.creditCost ?? (keyHash ? 3 : 0)));
+  return new Response(rendered.body, { status: rendered.status, headers });
 }
 
 async function handleScrape(url: string, keyHash?: string): Promise<Response> {
@@ -2125,23 +2121,7 @@ async function handleScrape(url: string, keyHash?: string): Promise<Response> {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    let existing = null;
-    if (slug) {
-      const { data } = await supabase
-        .from("articles")
-        .select("id, slug")
-        .eq("slug", slug)
-        .maybeSingle();
-      existing = data;
-    }
-    if (!existing) {
-      const { data } = await supabase
-        .from("articles")
-        .select("id, slug")
-        .eq("source_url", url)
-        .maybeSingle();
-      existing = data;
-    }
+    const existing = await lookupArticleCache(supabase, url);
 
     if (existing) {
       // Rare race: the article got cached between the caller's pre-charge cache

@@ -1,5 +1,5 @@
 // ReadGZH short URL proxy → backend edge function
-// Anonymous IP rate-limited (shared 10/IP/day pool with Web/MCP).
+// Extraction limits are enforced once by wechat-reader after its cache lookup.
 // Requests carrying a user API Key (sk_live_*) bypass IP limits.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -21,35 +21,11 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-const ANON_DAILY_LIMIT = 10;
-
 // Default output is UTF-8 Markdown for everyone (AI and humans).
 // Why: the hosting gateway serves function HTML as charset-less text/plain, so
 // browsers mis-decode it into mojibake and AIs choke on raw HTML; the proxy
 // Worker also follows redirects, so we cannot bounce humans to /s/:slug here.
 // Explicit ?format=html still returns HTML for callers that ask for it.
-
-function getClientIp(req: Request): string {
-  // Cloudflare rewrites CF-Connecting-IP on Worker subrequests; the Worker
-  // forwards the real eyeball IP in this custom header.
-  const realClientIp = req.headers.get("x-real-client-ip");
-  if (realClientIp) return realClientIp.trim();
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  const real = req.headers.get("x-real-ip");
-  if (real) return real.trim();
-  return "unknown";
-}
-
-function hasUserApiKey(req: Request): boolean {
-  const auth = req.headers.get("authorization") || "";
-  if (!auth.toLowerCase().startsWith("bearer ")) return false;
-  const token = auth.slice(7).trim();
-  if (!token) return false;
-  // JWT (anon/service) starts with "eyJ" — treat as anonymous.
-  if (token.startsWith("eyJ")) return false;
-  return true;
-}
 
 // Per-key output preference set in the dashboard. Explicit ?format= always wins.
 async function keyDefaultFormat(req: Request): Promise<"text" | "html"> {
@@ -98,72 +74,10 @@ Deno.serve(async (req) => {
     return queryKeyNotSupportedResponse();
   }
 
-  // P0: Cache-hit bypass. If ?s=slug points to an already-cached article,
-  // skip the IP rate limit entirely — serving cache is zero-cost.
-  let cacheHit = false;
-  const slugParam = url.searchParams.get("s");
-  if (slugParam && !hasUserApiKey(req)) {
-    // Validate slug strictly to prevent PostgREST filter injection in .or().
-    if (/^[a-zA-Z0-9/_-]{1,120}$/.test(slugParam)) {
-      try {
-        const normalized = slugParam.startsWith("s/") ? slugParam : `s/${slugParam}`;
-        const { data: art } = await supabase
-          .from("articles")
-          .select("id")
-          .or(`slug.eq.${normalized},slug.eq.${slugParam}`)
-          .limit(1)
-          .maybeSingle();
-        if (art) cacheHit = true;
-      } catch (e) {
-        console.error("[rd] cache lookup failed:", e);
-      }
-    }
-  }
-
-  // Rate limit anonymous traffic (no user API key, no cache hit).
-  if (!hasUserApiKey(req) && !cacheHit) {
-    const ip = getClientIp(req);
-    if (ip !== "unknown") {
-      try {
-        const { data, error } = await supabase.rpc("check_rate_limit", {
-          p_ip: ip,
-          p_daily_limit: ANON_DAILY_LIMIT,
-        });
-        if (!error) {
-          const result = data as { allowed: boolean; current: number };
-          if (!result.allowed) {
-            console.log(`[rd] Anon rate limit exceeded for IP: ${ip}, current: ${result.current}`);
-            return new Response(
-              JSON.stringify({
-                success: false,
-                code: "rate_limited",
-                error: "rate_limited",
-                message: `Anonymous limit reached (${ANON_DAILY_LIMIT}/IP/day).`,
-                retry_after: 86400,
-                hint: "Pass an API Key in the Authorization header (Bearer sk_live_...) to bypass IP limits. Cached articles can be fetched via /rd?s={slug}&format=text without consuming the IP quota. If you are on shared infrastructure (Replit/Vercel/ChatGPT/etc.), the IP pool may already be exhausted by other users.",
-                dashboard_url: "https://readgzh.site/dashboard",
-                upgrade_url: "https://readgzh.site/pricing",
-                use_api_key: "https://readgzh.site/dashboard",
-                docs_url: "https://readgzh.site/docs",
-              }),
-              {
-                status: 429,
-                headers: noindexHeaders({
-                  ...corsHeaders,
-                  "Content-Type": "application/json",
-                  "Retry-After": "86400",
-                  "X-RateLimit-Limit": String(ANON_DAILY_LIMIT),
-                  "X-RateLimit-Remaining": "0",
-                }),
-              }
-            );
-          }
-        }
-      } catch (e) {
-        console.error("[rd] rate limit check failed:", e);
-      }
-    }
-  }
+  // Delegate cache discovery and extraction quota checks to wechat-reader.
+  // Checking here first charges the same IP twice and rejects cached ?url=/id
+  // requests before the reader can find them. The reader retains its separate
+  // cache-egress protection and fail-closed extraction limiter.
 
   if (!url.searchParams.has("format") && !url.searchParams.has("mode")) {
     url.searchParams.set("format", await keyDefaultFormat(req));

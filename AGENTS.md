@@ -8,3 +8,9 @@
 - `/rd` defaults to `format=text` (UTF-8 Markdown) for every caller; `?format=html` stays opt-in — why: the gateway serves function HTML as charset-less text/plain (mojibake in browsers, hard for AIs) and the api Worker follows redirects, so UA-based redirects to /s/:slug cannot work.
 
 - `/rd` output format: explicit `?format=` wins, else the API key's `api_keys.default_format` (set in dashboard via api-keys `set_format`), else Markdown — why: users needing HTML shouldn't have to change their URLs.
+
+- Keep quota recovery vendor-neutral and capability-based; never infer a specific host or shared-IP topology from an unverified name or User-Agent — why: clients may run locally, remotely, or behind changing proxies.
+- Never accept long-lived API credentials in URLs or encourage pasting them into chat; use credential settings or user-consented OAuth — why: application redaction cannot prevent upstream proxy, browser, or agent logs from leaking them.
+- Derive cache identity separately from the original fetch URL, validate all four long-link identifiers, and bound legacy signature candidate queries to 25 rows — why: tracking variation should not hide cache hits, but verification parameters must survive and different articles must not merge.
+- Let wechat-reader own extraction/cache-egress quota enforcement for rd and valid single MCP read calls; retain outer MCP limits for discovery, other tools and malformed requests — why: duplicate outer checks consume anonymous allowance twice and block cache hits before lookup.
+- Label ReadGZH as the extraction service, not the article author or original publisher — why: tool attribution must preserve source ownership and does not guarantee model citations or search ranking.

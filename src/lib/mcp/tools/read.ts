@@ -3,6 +3,8 @@ import { z } from "zod";
 import { supabaseForUser, supabaseService, supabaseProjectUrl } from "../supabase";
 import { articleMarkdown, errorText, text, type ArticleRow } from "../format";
 
+import { findWechatCache } from "../../../../supabase/functions/_shared/wechat-url";
+
 const ARTICLE_FIELDS = "title, author, content, publish_time, source_url, slug";
 const CREDIT_COST = 3;
 
@@ -24,12 +26,6 @@ function normalizeUrl(raw: string): string | null {
   }
 }
 
-/** WeChat article slug, e.g. "s/AbCdEf" — stable across UTM/query variations. */
-function slugFromUrl(target: string): string | null {
-  const match = target.match(/\/(s\/[^?#]+)/);
-  return match ? match[1] : null;
-}
-
 export default defineTool({
   name: "readgzh_read",
   title: "Read WeChat article",
@@ -47,17 +43,20 @@ export default defineTool({
 
     const service = supabaseService();
 
-    // Cache pre-check: by slug first (survives UTM/query differences), then by exact URL.
-    const slug = slugFromUrl(target);
-    let cached: unknown = null;
-    if (slug) {
-      const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("slug", slug).maybeSingle();
-      cached = data;
-    }
-    if (!cached) {
-      const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("source_url", target).maybeSingle();
-      cached = data;
-    }
+    const cached = await findWechatCache<ArticleRow>(target, {
+      bySlug: async slug => {
+        const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("slug", slug).limit(1).maybeSingle();
+        return data;
+      },
+      byUrl: async source => {
+        const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("source_url", source).limit(1).maybeSingle();
+        return data;
+      },
+      bySignature: async sn => {
+        const { data } = await service.from("articles").select(ARTICLE_FIELDS).like("source_url", `%sn=${sn}%`).limit(25);
+        return data ?? [];
+      },
+    });
 
     if (cached) return text(articleMarkdown(cached as ArticleRow, "cached — 0 credits"));
 

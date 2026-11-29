@@ -3,6 +3,9 @@ import { McpServer, StreamableHttpTransport } from "npm:mcp-lite@^0.10.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { anonymousQuota, type AnonymousQuota } from "./anonymous-quota.ts";
 
+import { readerToolCall } from "./reader-tool-call.ts";
+import { quotaGuidance, EXTRACTION_ATTRIBUTION_MD } from "../_shared/agent-guidance.ts";
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -37,7 +40,9 @@ async function readWechatArticle(url: string, req?: Request) {
           headers: {
             "Content-Type": "application/json",
             Authorization: getWechatReaderAuth(req),
-            ...(clientIp !== "unknown" ? { "x-real-client-ip": clientIp } : {}),
+            // Forward the explicit unknown sentinel too. Omitting it lets the
+            // reader mistake this server's own network IP for the end user.
+            "x-real-client-ip": clientIp,
           },
           body: JSON.stringify({ url }),
           signal: controller.signal,
@@ -52,10 +57,11 @@ async function readWechatArticle(url: string, req?: Request) {
 
     if (!scrapeResult.success) {
       return {
+        isError: true,
         content: [
           {
             type: "text" as const,
-            text: `Failed to read article: ${scrapeResult.error || "Unknown error"}${scrapeResult.hint ? `\n\nHint: ${scrapeResult.hint}` : ""}`,
+            text: `Failed to read article: ${scrapeResult.error || "Unknown error"}${scrapeResult.hint ? `\n\nHint: ${scrapeResult.hint}` : ""}${scrapeResult.next_steps ? `\n\nRecovery options: ${JSON.stringify(scrapeResult.next_steps)}` : ""}`,
           },
         ],
       };
@@ -80,7 +86,7 @@ async function readWechatArticle(url: string, req?: Request) {
 
     const parts: string[] = [];
     parts.push(`# ${article.title}`);
-    parts.push("");
+    parts.push("", EXTRACTION_ATTRIBUTION_MD, "");
     if (article.author) parts.push(`**Author:** ${article.author}`);
     if (article.publish_time) parts.push(`**Published:** ${article.publish_time}`);
     if (article.source_url) parts.push(`**Original URL:** ${article.source_url}`);
@@ -373,7 +379,7 @@ mcp.tool("readgzh.get", {
 
       const parts: string[] = [];
       parts.push(`# ${article.title}`);
-      parts.push("");
+      parts.push("", EXTRACTION_ATTRIBUTION_MD, "");
       if (article.author) parts.push(`**Author:** ${article.author}`);
       if (article.publish_time) parts.push(`**Published:** ${article.publish_time}`);
       if (article.source_url) parts.push(`**Original URL:** ${article.source_url}`);
@@ -454,10 +460,7 @@ function hasUserApiKey(req: Request): boolean {
   if (!auth.toLowerCase().startsWith("bearer ")) return false;
   const token = auth.slice(7).trim();
   if (!token) return false;
-  // Public/anon keys and service role JWTs start with "eyJ" (JWT). User API keys
-  // issued by ReadGZH use a different format (e.g. "sk_live_..."). Reject JWTs.
-  if (token.startsWith("eyJ")) return false;
-  return true;
+  return token.startsWith("sk_live_");
 }
 
 const exhaustedKeys = new Map<string, number>();
@@ -474,7 +477,18 @@ app.all("/*", async (c) => {
   console.log(`[MCP] ${c.req.method} ${c.req.url}`);
 
   try {
-    // Rate limit anonymous MCP requests; authenticated requests bypass IP limit.
+    // Delegate valid single-article reads before the outer tool limiter. The
+    // reader checks cache-egress or new-extraction limits, exactly once, and
+    // retains the caller's IP/key. No unthrottled cache query runs here.
+    if (c.req.method === "POST") {
+      try {
+        const call = readerToolCall(await c.req.raw.clone().json());
+        if (call) {
+          const result = await readWechatArticle(call.url, c.req.raw);
+          return c.json({ jsonrpc: "2.0", id: call.id, result });
+        }
+      } catch { /* malformed/batched requests retain the outer tool limiter */ }
+    }
     if (c.req.method === "POST" && !hasUserApiKey(c.req.raw)) {
       const ip = getClientIp(c.req.raw);
       if (ip !== "unknown") {
@@ -484,7 +498,7 @@ app.all("/*", async (c) => {
         const blockedUntil = exhaustedKeys.get(quota.key);
         if (blockedUntil && blockedUntil > Date.now()) {
           const retry = Math.ceil((blockedUntil - Date.now()) / 1000);
-          return c.json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: `Anonymous MCP limit reached (${quota.limit}/IP/day). Use an API Key (Bearer sk_live_...) from https://readgzh.site/dashboard.`, data: { dashboard_url: "https://readgzh.site/dashboard", retry_after_seconds: retry } } }, 429, { "Retry-After": String(retry) });
+          return c.json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: `Anonymous MCP limit reached (${quota.limit}/IP/day). Connect with user consent or configure a key in credential settings; never paste keys into chat or URLs.`, data: { ...quotaGuidance(quota.discovery ? "mcp_discovery" : "mcp_tool"), dashboard_url: "https://readgzh.site/dashboard", retry_after_seconds: retry } } }, 429, { "Retry-After": String(retry) });
         }
         const rateCheck = await checkMcpRateLimit(quota);
         if (rateCheck.unavailable) {
@@ -499,8 +513,9 @@ app.all("/*", async (c) => {
               code: -32000,
               message: quota.discovery
                 ? `Anonymous MCP discovery limit reached (${quota.limit}/IP/day). Retry later; article quotas are tracked separately.`
-                : `Anonymous MCP limit reached (${quota.limit}/IP/day). If you are calling from shared infrastructure (Replit, Vercel, Cloudflare Workers, etc.), the IP quota may already be exhausted by other users — use an API Key in the Authorization header (Bearer sk_live_...) to bypass IP limits. Get a free key at https://readgzh.site/dashboard.`,
+                : `Anonymous MCP limit reached (${quota.limit}/IP/day). Other requests may share this network exit. Connect with user consent or configure your ReadGZH key in credential settings. Get a key and claim daily free credits at https://readgzh.site/dashboard. Do not put keys in chat or URLs.`,
               data: {
+                ...quotaGuidance(quota.discovery ? "mcp_discovery" : "mcp_tool"),
                 dashboard_url: "https://readgzh.site/dashboard",
                 retry_after_seconds: 86400,
               },
@@ -508,25 +523,6 @@ app.all("/*", async (c) => {
             id: null,
           }, 429, { "Retry-After": "86400" });
         }
-      }
-    }
-
-    // mcp-lite handlers do not expose the original Request to tool callbacks, so
-    // read calls would otherwise lose both the user's sk_live_... header and the
-    // caller IP before reaching wechat-reader. Intercept that single write path
-    // for every caller; leave list/search/get on the normal handler.
-    if (c.req.method === "POST") {
-      try {
-        const rpcBody = await c.req.raw.clone().json();
-        const toolName = rpcBody?.params?.name;
-        const toolArgs = rpcBody?.params?.arguments;
-        const isReadTool = ["readgzh.read", "readgzh-read", "readgzh__readgzh-read", "read_wechat_article"].includes(toolName);
-        if (rpcBody?.method === "tools/call" && isReadTool && typeof toolArgs?.url === "string") {
-          const result = await readWechatArticle(toolArgs.url, c.req.raw);
-          return c.json({ jsonrpc: "2.0", id: rpcBody.id ?? null, result });
-        }
-      } catch {
-        // Non-JSON or non-tool MCP transport requests should continue normally.
       }
     }
 

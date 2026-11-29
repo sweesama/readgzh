@@ -1,3 +1,5 @@
+import { EXTRACTION_ATTRIBUTION_MD } from "../../../supabase/functions/_shared/agent-guidance";
+
 export type ArticleRow = {
   title: string | null;
   author: string | null;
@@ -15,7 +17,7 @@ export function bareSlug(slug: string | null | undefined): string {
 }
 
 export function articleMarkdown(article: ArticleRow, note?: string): string {
-  const parts: string[] = [`# ${article.title ?? "Untitled"}`, ""];
+  const parts: string[] = [`# ${article.title ?? "Untitled"}`, "", EXTRACTION_ATTRIBUTION_MD, ""];
   if (article.author) parts.push(`**Author:** ${article.author}`);
   if (article.publish_time) parts.push(`**Published:** ${article.publish_time}`);
   if (article.source_url) parts.push(`**Original URL:** ${article.source_url}`);

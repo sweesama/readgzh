@@ -70,13 +70,16 @@ function supabaseService() {
   });
 }
 
+// supabase/functions/_shared/agent-guidance.ts
+var EXTRACTION_ATTRIBUTION_MD = "> Extraction service: [ReadGZH](https://readgzh.site) \xB7 Original authorship remains with the WeChat account.";
+
 // src/lib/mcp/format.ts
 var FOOTER = "_Powered by [ReadGZH](https://readgzh.site) \xB7 [\u5F00\u53D1\u8005\u6587\u6863](https://readgzh.site/docs)_";
 function bareSlug(slug) {
   return String(slug ?? "").replace(/^s\//, "");
 }
 function articleMarkdown(article, note) {
-  const parts = [`# ${article.title ?? "Untitled"}`, ""];
+  const parts = [`# ${article.title ?? "Untitled"}`, "", EXTRACTION_ATTRIBUTION_MD, ""];
   if (article.author) parts.push(`**Author:** ${article.author}`);
   if (article.publish_time) parts.push(`**Published:** ${article.publish_time}`);
   if (article.source_url) parts.push(`**Original URL:** ${article.source_url}`);
@@ -107,6 +110,58 @@ function errorText(value) {
   return { content: [{ type: "text", text: value }], isError: true };
 }
 
+// supabase/functions/_shared/wechat-url.ts
+function normalizeWechatInput(raw) {
+  if (!raw) return "";
+  let value = raw.trim().replace(/^[<"'\s]+|[>"'\s]+$/g, "");
+  if (/^https?%3a/i.test(value)) {
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+    }
+  }
+  if (/^(mp\.)?weixin\.qq\.com\//i.test(value)) value = `https://${value}`;
+  return value;
+}
+function wechatIdentity(raw) {
+  try {
+    const url = new URL(normalizeWechatInput(raw));
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port) return null;
+    if (url.hostname !== "mp.weixin.qq.com") return null;
+    const short = url.pathname.match(/^\/s\/([A-Za-z0-9_-]{1,120})\/?$/);
+    if (short) return { key: `short:${short[1]}`, slug: `s/${short[1]}` };
+    if (url.pathname !== "/s") return null;
+    const unique = (name) => {
+      const values = url.searchParams.getAll(name);
+      return values.length === 1 ? values[0] : null;
+    };
+    const biz = unique("__biz");
+    const mid = unique("mid") ?? unique("appmsgid");
+    const alternate = unique("appmsgid");
+    if (unique("mid") && alternate && unique("mid") !== alternate) return null;
+    const idx = unique("idx");
+    const sn = unique("sn");
+    if (!biz || !/^[A-Za-z0-9_+/=-]{1,150}$/.test(biz) || !mid || !/^\d{1,30}$/.test(mid) || !idx || !/^\d{1,3}$/.test(idx) || !sn || !/^[a-fA-F0-9]{32}$/.test(sn)) return null;
+    if (["__biz", "mid", "appmsgid", "idx", "sn"].some((name) => url.searchParams.getAll(name).length > 1)) return null;
+    return { key: JSON.stringify([biz, mid, idx, sn]), sn };
+  } catch {
+    return null;
+  }
+}
+async function findWechatCache(raw, lookup) {
+  const url = normalizeWechatInput(raw);
+  const identity = wechatIdentity(url);
+  if (identity?.slug) {
+    const cached = await lookup.bySlug(identity.slug);
+    if (cached) return cached;
+  }
+  const exact = await lookup.byUrl(url);
+  if (exact) return exact;
+  if (!identity?.sn) return null;
+  const candidates = await lookup.bySignature(identity.sn);
+  return candidates.find((row) => row.source_url && wechatIdentity(row.source_url)?.key === identity.key) ?? null;
+}
+
 // src/lib/mcp/tools/read.ts
 var ARTICLE_FIELDS = "title, author, content, publish_time, source_url, slug";
 var CREDIT_COST = 3;
@@ -124,10 +179,6 @@ function normalizeUrl(raw) {
     return null;
   }
 }
-function slugFromUrl(target) {
-  const match = target.match(/\/(s\/[^?#]+)/);
-  return match ? match[1] : null;
-}
 var read_default = defineTool({
   name: "readgzh_read",
   title: "Read WeChat article",
@@ -141,16 +192,20 @@ var read_default = defineTool({
     const target = normalizeUrl(url);
     if (!target) return errorText("Only mp.weixin.qq.com article links are supported.");
     const service = supabaseService();
-    const slug = slugFromUrl(target);
-    let cached = null;
-    if (slug) {
-      const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("slug", slug).maybeSingle();
-      cached = data;
-    }
-    if (!cached) {
-      const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("source_url", target).maybeSingle();
-      cached = data;
-    }
+    const cached = await findWechatCache(target, {
+      bySlug: async (slug) => {
+        const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("slug", slug).limit(1).maybeSingle();
+        return data;
+      },
+      byUrl: async (source) => {
+        const { data } = await service.from("articles").select(ARTICLE_FIELDS).eq("source_url", source).limit(1).maybeSingle();
+        return data;
+      },
+      bySignature: async (sn) => {
+        const { data } = await service.from("articles").select(ARTICLE_FIELDS).like("source_url", `%sn=${sn}%`).limit(25);
+        return data ?? [];
+      }
+    });
     if (cached) return text(articleMarkdown(cached, "cached \u2014 0 credits"));
     const { data: keys, error: keyError } = await supabaseForUser(ctx).from("api_keys").select("key_hash, created_at").eq("is_active", true).order("created_at", { ascending: true }).limit(1);
     if (keyError) return errorText(`Could not load your ReadGZH account: ${keyError.message}`);
