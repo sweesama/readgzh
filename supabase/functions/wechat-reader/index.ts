@@ -1175,10 +1175,8 @@ async function checkSessionUserAuth(token: string, creditCost: number) {
     if (error) return null;
     const r = data as { valid: boolean; allowed: boolean; current: number; limit: number; remaining: number; tier?: string };
     if (!r?.valid) return null;
-    if (!r.allowed) {
-      await svc.rpc("refund_credits", { p_key_hash: keyHash, p_amount: creditCost });
-      return null;
-    }
+    // Rejected requests are no longer recorded by validate_api_key, so nothing to refund.
+    if (!r.allowed) return null;
     console.log(`Session user ${userId.substring(0, 8)} charged ${creditCost} via own key`);
     return { isApiKey: true, allowed: true, current: r.current, remaining: r.remaining, limit: r.limit, tier: r.tier, keyHash, creditCost };
   } catch (err) {

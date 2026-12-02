@@ -498,8 +498,8 @@ const DashboardPage = () => {
   const dailyLimit = balance?.daily_limit ?? (isPro ? 2000 : 30);
   const usedCredits = balance?.used_credits ?? 0;
   const usagePercent = totalCredits > 0 ? (usedCredits / totalCredits) * 100 : 0;
-  const showWarn90 = isPro && usagePercent >= 90 && usagePercent < 100 && !warningDismissed;
-  const showOverLimit = isPro && usagePercent >= 100 && !overLimitDismissed;
+  const showWarn90 = isPro && remainingCredits > 0 && usagePercent >= 90 && !warningDismissed;
+  const showOverLimit = isPro && remainingCredits <= 0 && usagePercent >= 100 && !overLimitDismissed;
   const unitPrice = isPro ? 9 : 15;
 
   const dismissWarn90 = () => {

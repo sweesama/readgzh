@@ -31,6 +31,7 @@ export type Database = {
           tier: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bonus_credits?: number
           bonus_expires_at?: string | null
@@ -75,6 +76,7 @@ export type Database = {
           updated_at: string
           usage_date: string
         }
+        ComputedFields: never
         Insert: {
           api_key_id: string
           cached_count?: number
@@ -117,6 +119,7 @@ export type Database = {
           title: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           content: string
@@ -157,6 +160,7 @@ export type Database = {
           source_ref: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           consumed_amount?: number
@@ -189,6 +193,7 @@ export type Database = {
           vote_type: string
           voter_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -224,6 +229,7 @@ export type Database = {
           parent_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -264,6 +270,7 @@ export type Database = {
           note: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           claimed_by?: string | null
@@ -292,6 +299,7 @@ export type Database = {
           stripe_session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credits_added?: number
@@ -316,6 +324,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claim_date?: string
           created_at?: string
@@ -343,6 +352,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -375,6 +385,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -403,6 +414,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -437,6 +449,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           billing_cycle?: string | null
           client_ip?: string | null
@@ -489,6 +502,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cny?: number | null
           created_at?: string
@@ -527,6 +541,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -548,6 +563,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -575,6 +591,7 @@ export type Database = {
           request_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -599,6 +616,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -626,6 +644,7 @@ export type Database = {
           signup_user_agent: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -672,6 +691,7 @@ export type Database = {
           stripe_subscription_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_refunded: number
           created_at?: string
@@ -712,6 +732,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -734,6 +755,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -760,6 +782,7 @@ export type Database = {
           title: string | null
           view_count: number | null
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           created_at?: string | null
@@ -790,7 +813,10 @@ export type Database = {
         Args: { p_daily_limit?: number; p_ip: string }
         Returns: Json
       }
-      cleanup_old_rate_limits: { Args: never; Returns: undefined }
+      cleanup_old_rate_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       create_referral: {
         Args: {
           p_code: string
@@ -801,7 +827,10 @@ export type Database = {
         }
         Returns: Json
       }
-      expire_manual_subscriptions: { Args: never; Returns: undefined }
+      expire_manual_subscriptions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       generate_referral_code: { Args: { p_user_id: string }; Returns: string }
       get_anon_request_breakdown: { Args: { p_date?: string }; Returns: Json }
       get_api_usage_stats: { Args: { p_date?: string }; Returns: Json }
@@ -814,14 +843,14 @@ export type Database = {
           is_admin: boolean
         }[]
       }
-      get_my_referral_stats: { Args: never; Returns: Json }
+      get_my_referral_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_public_article_detail: {
         Args: { p_article_id?: string; p_slug?: string }
         Returns: Json
       }
-      get_token_stats: { Args: never; Returns: Json }
+      get_token_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_total_anon_requests: { Args: { p_date?: string }; Returns: number }
-      get_total_views: { Args: never; Returns: number }
+      get_total_views: { Args: Record<PropertyKey, never>; Returns: number }
       get_user_balance: { Args: { p_user_id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -831,14 +860,14 @@ export type Database = {
         Returns: boolean
       }
       increment_view_count: { Args: { article_id: string }; Returns: undefined }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       issue_referral_reward: { Args: { p_invitee_id: string }; Returns: Json }
       list_public_articles: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string }
         Returns: Json
       }
       list_public_comments: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           author_avatar_url: string
           author_display_name: string
@@ -856,7 +885,10 @@ export type Database = {
       }
       paid_window_start: { Args: { p_user_id: string }; Returns: string }
       record_cache_hit: { Args: { p_key_hash: string }; Returns: undefined }
-      refresh_token_stats_cache: { Args: never; Returns: undefined }
+      refresh_token_stats_cache: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       refund_credits: {
         Args: { p_amount: number; p_key_hash: string }
         Returns: Json
@@ -865,7 +897,7 @@ export type Database = {
         Args: { p_limit?: number; p_query: string }
         Returns: Json
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       validate_api_key:
         | { Args: { p_key_hash: string }; Returns: Json }

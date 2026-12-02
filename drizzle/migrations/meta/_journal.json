@@ -29,6 +29,13 @@
       "when": 1796101152298,
       "tag": "0003_fix_bonus_double_count",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796181171092,
+      "tag": "0004_fix_balance_total_and_rejected_usage",
+      "breakpoints": true
     }
   ]
 }
