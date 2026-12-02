@@ -4,6 +4,21 @@ import { sendTemplateEmail } from "../_shared/transactional-email-templates/send
 
 // Admin-only: sends one of a fixed set of support replies, each to its own fixed recipient.
 const REPLIES: Record<string, { to: string; title: string; greeting: string; content: string }> = {
+  "bonus-fix-20261202": {
+    to: "qibanai@qq.com",
+    title: "【ReadGZH】关于加量包超额提示异常的修复说明",
+    greeting: "尊敬的 ReadGZH 会员（qibanai）：",
+    content: `您好！我们在 Linux Do 关注到了您的反馈，对于给您带来的困扰致以诚挚歉意。
+
+计费与控制台的误判逻辑已修复，您的账户额度已核对，均正常可用：
+- 12 月会员月度额度：300 积分
+- 加量包剩余额度：712 积分（两包剩余，均在有效期内）
+- 当前可用总额度：1,012 积分
+
+感谢您的细心反馈！后续使用中有任何疑问，欢迎直接回复本邮件联系我们。
+
+ReadGZH 团队敬上`,
+  },
   "topup-20261112": {
     to: "absoluteratking@gmail.com",
     title: "关于您充值积分的说明和道歉",
