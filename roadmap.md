@@ -7,3 +7,12 @@
 - [x] Run regression tests, deploy rd/reader/public MCP and verify real API flows.
 - [ ] Native OAuth MCP source update in production — blocked on the user's next Publish.
 - [ ] In-host authorization/refresh acceptance — blocked on access to the relevant Agent platform accounts; documentation is not an end-to-end integration test.
+
+# Permanent packs and workflow rollout
+
+- [x] Make purchased credit packs permanent, preserving reward expiration and refund revocation; test live billing.
+- [x] Update dashboard/billing/pricing and expose an honest one-time annual-card contact option.
+- [x] Add downloadable n8n submitted-links-to-Feishu template and prerendered guide.
+- [x] Verify responsive UI, template logic and real extraction; document external credential blockers.
+- [ ] Verify n8n import and real Feishu record write — blocked on access to an authorized n8n/Feishu environment.
+- [ ] Release updated pricing/dashboard/guide to the live website — waiting for Publish.

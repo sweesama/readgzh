@@ -242,7 +242,8 @@ const BillingHistory = () => {
           ) : (
             <div className="space-y-1">
               {creditPacks.map((p) => {
-                const expired = p.expires_at && new Date(p.expires_at).getTime() < Date.now();
+                const finiteExpiry = p.expires_at && p.expires_at !== "infinity" ? p.expires_at : null;
+                const expired = finiteExpiry && new Date(finiteExpiry).getTime() < Date.now();
                 const remaining = p.amount != null && p.consumed_amount != null
                   ? Math.max(0, p.amount - p.consumed_amount)
                   : null;
@@ -253,11 +254,11 @@ const BillingHistory = () => {
                       <p className="text-xs text-muted-foreground">
                         {new Date(p.created_at).toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" })}
                         {remaining != null && ` · 剩余 ${remaining} / ${p.amount}`}
-                        {p.expires_at && ` · ${expired ? "已过期" : "有效期至 " + new Date(p.expires_at).toLocaleDateString("zh-CN")}`}
+                        {finiteExpiry ? ` · ${expired ? "已失效" : "有效期至 " + new Date(finiteExpiry).toLocaleDateString("zh-CN")}` : " · 永久有效"}
                       </p>
                     </div>
                     <Badge variant={expired ? "secondary" : "default"} className="text-xs">
-                      {expired ? "已过期" : "有效"}
+                      {remaining === 0 ? "已用完 / 已退款" : expired ? "已失效" : "有效"}
                     </Badge>
                   </div>
                 );

@@ -30,7 +30,7 @@ async function ensureCreditPackGrant(userId: string, sessionId: string, credits 
     .maybeSingle();
 
   if (!existingGrant) {
-    const expiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
+    const expiresAt = "infinity";
     const { error } = await supabase.from("bonus_grants").insert({
       user_id: userId,
       amount: credits,

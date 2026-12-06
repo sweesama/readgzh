@@ -839,10 +839,10 @@ const DashboardPage = () => {
               </div>
               {bonusCredits > 0 && (
                 <p className="text-xs text-primary mt-1">
-                  🎁 含 {bonusCredits} 加量包积分
+                  含 {bonusCredits} 额外积分 · 购买加量包永久有效
                   {balance?.bonus_expires_at && (
                     <span className="text-muted-foreground ml-1">
-                      （{new Date(balance.bonus_expires_at).toLocaleDateString('zh-CN')} 到期）
+                      （部分赠送积分最早于 {new Date(balance.bonus_expires_at).toLocaleDateString('zh-CN')} 到期）
                     </span>
                   )}
                 </p>
@@ -1125,7 +1125,7 @@ const DashboardPage = () => {
           <DialogHeader>
             <DialogTitle>购买加量包</DialogTitle>
             <DialogDescription>
-              每份 500 积分，30 天有效。{isPro ? "Pro 会员价 ¥9/份" : "Free 用户价 ¥15/份（升级 Pro 可享 ¥9/份）"}
+              每份 500 积分，永久有效。{isPro ? "订阅会员价 ¥9/份" : "Free 用户价 ¥15/份（订阅 Lite / Pro 可享 ¥9/份）"}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">

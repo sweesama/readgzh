@@ -15,3 +15,6 @@
 - Let wechat-reader own extraction/cache-egress quota enforcement for rd and valid single MCP read calls; retain outer MCP limits for discovery, other tools and malformed requests — why: duplicate outer checks consume anonymous allowance twice and block cache hits before lookup.
 - Label ReadGZH as the extraction service, not the article author or original publisher — why: tool attribution must preserve source ownership and does not guarantee model citations or search ranking.
 - validate_api_key records api_usage only for allowed requests; callers must not refund rejected ones — why: rejected calls used to inflate usage. Billing scenarios live in supabase/tests/billing_scenarios.sql.
+- Represent purchased pack expiry as PostgreSQL infinity and normalize it on insert; retain finite reward expiry and refund consumption — why: old payment writers must not reintroduce expiry or revive refunded credits.
+- Workflow templates accept user-submitted URLs and keep credentials in n8n credential storage; stop on extraction or destination API errors — why: no automatic account monitoring, leaked keys or error-text archives.
+- Keep recurring annual checkout distinct from the manually fulfilled one-time annual-card contact option — why: subscription checkout must never be described as non-renewing.

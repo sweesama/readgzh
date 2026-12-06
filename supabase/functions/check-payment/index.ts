@@ -25,7 +25,7 @@ async function ensureCreditPackGrant(
     .maybeSingle();
 
   if (!existingGrant) {
-    const expiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
+    const expiresAt = "infinity";
     const { error: grantError } = await serviceClient.from("bonus_grants").insert({
       user_id: userId,
       amount: credits,

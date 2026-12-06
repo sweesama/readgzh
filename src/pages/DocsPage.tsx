@@ -73,6 +73,11 @@ const DocsPage = () => {
         </div>
 
         {/* Quick Start */}
+        <section className="border-y py-6 space-y-3">
+          <h2 className="text-xl font-semibold">现成工作流：收藏文章存入飞书</h2>
+          <p className="text-muted-foreground">已有公众号链接，使用 n8n 转成 Markdown 并存入飞书多维表格。提供可下载模板，不提供公众号监控或最新文章发现。</p>
+          <Button variant="outline" asChild><Link to="/guides/n8n-feishu-sync"><BookOpen className="mr-2 h-4 w-4" />查看教程与模板</Link></Button>
+        </section>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

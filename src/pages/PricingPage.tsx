@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, ArrowLeft, Zap, Gift, Loader2, Sparkles, Package, Clock, Building2, Infinity as InfinityIcon } from "lucide-react";
+import { Check, ArrowLeft, Zap, Gift, Loader2, Sparkles, Package, Mail, Building2, Infinity as InfinityIcon } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import Footer from "@/components/home/Footer";
 import SEO from "@/components/SEO";
@@ -215,6 +215,15 @@ const PricingPage = () => {
                     tier.cta
                   )}
                 </Button>
+                {tier.name === "Pro" && billingInterval === "annual" && (
+                  <div className="mt-4 border-t pt-4 text-sm">
+                    <p className="font-medium">不想自动续费？一次性 Pro 年卡 ¥299</p>
+                    <p className="mt-1 text-xs text-muted-foreground">有效期 365 天，每月 2,000 积分；联系确认后通过微信或支付宝付款，到账后人工开通。已有订阅请先联系核对，避免重复付款。</p>
+                    <Button variant="outline" className="mt-3 w-full" asChild>
+                      <a href={`mailto:sweeyeah@hotmail.com?subject=${encodeURIComponent("ReadGZH 一次性 Pro 年卡购买咨询")}&body=${encodeURIComponent("你好，我想购买 ¥299 的一次性 Pro 年卡（365 天、不自动续费）。请告知付款方式、开通时间及退款条款。我的 ReadGZH 注册邮箱：")}`}><Mail className="mr-2 h-4 w-4" />联系购买一次性年卡</a>
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}
@@ -226,7 +235,7 @@ const PricingPage = () => {
             <Badge variant="secondary" className="mb-3">不想订阅？</Badge>
             <h2 className="text-3xl font-bold mb-3">按需购买加量包</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              一次付清，30 天有效，不绑定订阅。适合临时调研、批量阅读、做项目等短期需求。
+              一次付清，永久有效，不绑定订阅。按需使用，未用完的购买积分不会因时间到期而清零。
             </p>
           </div>
 
@@ -248,7 +257,7 @@ const PricingPage = () => {
               <CardContent className="flex-1 flex flex-col">
                 <ul className="space-y-2 mb-6 flex-1">
                   <li className="flex items-start gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />500 积分（约可读 166 篇新文章）</li>
-                  <li className="flex items-start gap-2 text-sm"><Clock className="h-4 w-4 text-primary shrink-0 mt-0.5" />自购买日起 30 天有效</li>
+                  <li className="flex items-start gap-2 text-sm"><InfinityIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" />永久有效，无使用期限</li>
                   <li className="flex items-start gap-2 text-sm"><InfinityIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" />缓存文章仍然免费读</li>
                   <li className="flex items-start gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />支持支付宝 / 微信 / 信用卡</li>
                 </ul>
@@ -279,7 +288,7 @@ const PricingPage = () => {
               <CardContent className="flex-1 flex flex-col">
                 <ul className="space-y-2 mb-6 flex-1">
                   <li className="flex items-start gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />500 积分，比基础包便宜 ¥6</li>
-                  <li className="flex items-start gap-2 text-sm"><Clock className="h-4 w-4 text-primary shrink-0 mt-0.5" />自购买日起 30 天有效，可叠加</li>
+                  <li className="flex items-start gap-2 text-sm"><InfinityIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" />永久有效，可叠加购买</li>
                   <li className="flex items-start gap-2 text-sm"><InfinityIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" />与订阅积分独立计算</li>
                   <li className="flex items-start gap-2 text-sm"><Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />在控制台一键购买，可选 1-20 份</li>
                 </ul>
@@ -415,11 +424,11 @@ const PricingPage = () => {
             },
             {
               q: "月付和年付有什么区别？",
-              a: "仅 Pro 提供年付选项。功能完全一样！年付 ¥299 相当于月均 ¥24.9，比月付 ¥39 节省约 ¥169（7.7 折）。",
+              a: "仅 Pro 提供年付选项。年付订阅 ¥299 自动续费，相当于月均 ¥24.9，比月付 ¥39 节省约 ¥169。也可联系购买 ¥299 的一次性 Pro 年卡：365 天、每月 2,000 积分、不自动续费，通过微信或支付宝付款，确认到账后人工开通。付款前确认开通时间及退款条款；已有订阅请先联系核对。",
             },
             {
               q: "加量包有有效期吗？",
-              a: "新购买的加量包自购买之日起 30 天内有效。可叠加购买，每包独立计算有效期。",
+              a: "新购与历史购买的加量包永久有效，可叠加。历史因到期不可用的未消费余额已恢复；已消费或已退款的积分不会恢复。邀请奖励等赠送积分仍按原有效期使用。",
             },
             {
               q: "如果积分用完了怎么办？",

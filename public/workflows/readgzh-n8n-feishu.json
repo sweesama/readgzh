@@ -1,0 +1,250 @@
+{
+  "name": "ReadGZH - submitted WeChat links to Feishu Bitable",
+  "nodes": [
+    {
+      "id": "manual",
+      "name": "Start manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "config",
+      "name": "Configure inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "urls",
+              "name": "urls",
+              "type": "string",
+              "value": "https://mp.weixin.qq.com/s/0oYf5WLZHdLpBoNUO1tePQ"
+            },
+            {
+              "id": "app",
+              "name": "appToken",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "table",
+              "name": "tableId",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "prepare",
+      "name": "Prepare links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const config = $input.first().json;\nconst urls = [...new Set(String(config.urls || '').split(/\\r?\\n/).map(s => s.trim()).filter(Boolean))];\nif (!urls.length || urls.length > 20) throw new Error('Provide 1-20 article URLs, one per line.');\nif (!/^[a-zA-Z0-9_-]+$/.test(config.appToken || '') || !/^tbl[a-zA-Z0-9]+$/.test(config.tableId || '')) throw new Error('Set your Feishu appToken and tableId in Configure inputs.');\nreturn urls.map(sourceUrl => {\n  const url = new URL(sourceUrl);\n  if (url.protocol !== 'https:' || url.hostname !== 'mp.weixin.qq.com' || !/^\\/s(?:\\/|$)/.test(url.pathname) || url.username || url.password) throw new Error('Only public HTTPS WeChat article URLs are supported.');\n  return { json: { sourceUrl, appToken: config.appToken, tableId: config.tableId }, pairedItem: { item: 0 } };\n});"
+      }
+    },
+    {
+      "id": "reader",
+      "name": "Read article",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.readgzh.site/rd",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.sourceUrl }}"
+            },
+            {
+              "name": "format",
+              "value": "text"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "notes": "Select Header Auth: Authorization = Bearer YOUR_READGZH_KEY. Store credentials in n8n, never in this JSON.",
+      "notesInFlow": true
+    },
+    {
+      "id": "validate",
+      "name": "Validate article",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json;\nif (!Number.isInteger(response.statusCode) || response.statusCode < 200 || response.statusCode >= 300) throw new Error('ReadGZH request failed. Check HTTP status and quota; do not archive this response.');\nconst markdown = response.body;\nif (typeof markdown !== 'string' || !markdown.trim() || !/^# /m.test(markdown)) throw new Error('ReadGZH did not return article Markdown.');\nif (markdown.length > 20000) throw new Error('Article exceeds this template\\'s 20,000-character safety cap. Use the Drive archive workflow; text was not truncated or saved.');\nconst input = $('Prepare links').item.json;\nreturn { json: { ...input, title: markdown.match(/^# (.+)/m)?.[1] || 'WeChat article', markdown } };"
+      }
+    },
+    {
+      "id": "feishu",
+      "name": "Save to Feishu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://open.feishu.cn/open-apis/bitable/v1/apps/' + $json.appToken + '/tables/' + $json.tableId + '/records' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ fields: { 'Title': $json.title, 'Source URL': $json.sourceUrl, 'Markdown': $json.markdown } }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select a separate Header Auth credential: Authorization = Bearer VALID_FEISHU_TENANT_ACCESS_TOKEN. Short-lived token; refresh before each manual run. Grant the app access to your Bitable.",
+      "notesInFlow": true
+    },
+    {
+      "id": "confirm",
+      "name": "Confirm saved record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const response = $json;\nif (!Number.isInteger(response.statusCode) || response.statusCode < 200 || response.statusCode >= 300 || response.body?.code !== 0 || !response.body?.data?.record?.record_id) throw new Error('Feishu did not confirm a saved record. Check token expiry, permissions and field names before rerunning.');\nreturn { json: { sourceUrl: $('Validate article').item.json.sourceUrl, recordId: response.body.data.record.record_id, saved: true } };"
+      }
+    }
+  ],
+  "connections": {
+    "Start manually": {
+      "main": [
+        [
+          {
+            "node": "Configure inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure inputs": {
+      "main": [
+        [
+          {
+            "node": "Prepare links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare links": {
+      "main": [
+        [
+          {
+            "node": "Read article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read article": {
+      "main": [
+        [
+          {
+            "node": "Validate article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate article": {
+      "main": [
+        [
+          {
+            "node": "Save to Feishu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Feishu": {
+      "main": [
+        [
+          {
+            "node": "Confirm saved record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

@@ -36,6 +36,13 @@
       "when": 1796181171092,
       "tag": "0004_fix_balance_total_and_rejected_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796568873327,
+      "tag": "0005_permanent_purchased_credit_packs",
+      "breakpoints": true
     }
   ]
 }
