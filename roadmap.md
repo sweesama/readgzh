@@ -5,7 +5,7 @@
 - [x] Preserve article authorship while adding an unobtrusive extraction-service attribution.
 - [x] Improve cache matching without removing fetch-time verification parameters or weakening protection.
 - [x] Run regression tests, deploy rd/reader/public MCP and verify real API flows.
-- [ ] Native OAuth MCP source update in production — blocked on the user's next Publish.
+- [x] Native OAuth MCP source update in production — user confirmed Publish.
 - [ ] In-host authorization/refresh acceptance — blocked on access to the relevant Agent platform accounts; documentation is not an end-to-end integration test.
 
 # Permanent packs and workflow rollout
@@ -15,4 +15,10 @@
 - [x] Add downloadable n8n submitted-links-to-Feishu template and prerendered guide.
 - [x] Verify responsive UI, template logic and real extraction; document external credential blockers.
 - [ ] Verify n8n import and real Feishu record write — blocked on access to an authorized n8n/Feishu environment.
-- [ ] Release updated pricing/dashboard/guide to the live website — waiting for Publish.
+- [x] Release updated pricing/dashboard/guide to the live website — user confirmed Publish.
+
+# Permanent packs announcement
+
+- [x] Add accurate permanent-pack, one-time annual-card and submitted-links workflow announcements to 新鲜事.
+- [x] Clarify purchased-pack validity and unchanged reward/quota rules in developer docs.
+- [x] Verify the announcement and docs in the preview and run relevant regression tests (11 tests passed; desktop/mobile and links verified).

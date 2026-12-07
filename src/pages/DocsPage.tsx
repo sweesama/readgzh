@@ -553,8 +553,18 @@ curl -o ~/.openclaw/workspace/skills/readgzh/SKILL.md \\
                 <li>前往 <Link to="/dashboard" className="text-primary hover:underline">开发者控制台</Link>，使用邮箱验证码、Google 或 Apple 登录</li>
                 <li>点击「创建 Key」生成一个 <code className="bg-muted px-1.5 py-0.5 rounded text-xs">sk_live_...</code> 格式的密钥</li>
                 <li>每天点击「领取今日积分」获取 30 积分</li>
-                <li>需要更多积分？<Link to="/pricing" className="text-primary hover:underline">查看订阅套餐</Link>，Lite ¥9/月起</li>
+                <li>需要更多积分？<Link to="/pricing" className="text-primary hover:underline">查看订阅套餐与加量包</Link>：Lite ¥9/月起；也可按需购买加量包，¥15/500 积分起，无需订阅，购买积分永久有效</li>
               </ol>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-semibold text-lg">购买积分有效期</h3>
+              <p className="text-sm text-muted-foreground">
+                新购及历史购买且未消费、未退款的加量包积分均永久有效，不因自然月切换或订阅到期而清零，无需手动转换。已消费或已退款的积分不恢复。
+              </p>
+              <p className="text-sm text-muted-foreground">
+                永久有效仅适用于购买加量包；免费每日积分、订阅月度配额及邀请等赠送积分仍按各自规则使用。购买与余额查看请前往 <Link to="/dashboard" className="text-primary hover:underline">控制台</Link>。
+              </p>
             </div>
 
             <div className="space-y-3">
