@@ -43,6 +43,13 @@
       "when": 1796568873327,
       "tag": "0005_permanent_purchased_credit_packs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796890762291,
+      "tag": "0006_cron_history_retention",
+      "breakpoints": true
     }
   ]
 }

@@ -18,3 +18,5 @@
 - Represent purchased pack expiry as PostgreSQL infinity and normalize it on insert; retain finite reward expiry and refund consumption — why: old payment writers must not reintroduce expiry or revive refunded credits.
 - Workflow templates accept user-submitted URLs and keep credentials in n8n credential storage; stop on extraction or destination API errors — why: no automatic account monitoring, leaked keys or error-text archives.
 - Keep recurring annual checkout distinct from the manually fulfilled one-time annual-card contact option — why: subscription checkout must never be described as non-renewing.
+- articles-api returns 401 invalid_api_key when a Bearer key is supplied but not recognised, never the anonymous IP quota — why: silent fallback produced misleading anonymous 429s.
+- Keep cron.job_run_details trimmed by the daily purge-cron-history job (7-day retention) — why: unbounded run history filled 6.7 GB of disk.
