@@ -72,6 +72,27 @@ https://readgzh.site/claim-pro?token=7UMA-5UFtZnZO19o61o3CU7W
   },
 };
 
+
+// Admin-only batch: account notice to each credit-pack holder that their purchased credits no longer expire.
+const PACK_PERMANENT: Record<string, number> = {
+  "0x6636@gmail.com": 251, "1093644284@qq.com": 488, "1183029371@qq.com": 500, "1367171629@qq.com": 838,
+  "33585776@qq.com": 2500, "736548490@qq.com": 500, "754111074kenny@gmail.com": 826, "biancachen0624@gmail.com": 500,
+  "bowenduan4344@outlook.com": 500, "gaolei.nj@gmail.com": 1000, "lishuo.ls@outlook.com": 978, "mowaming@gmail.com": 452,
+  "slowboy1990@126.com": 500,
+};
+const packNotice = (remaining: number) => ({
+  title: "【ReadGZH】你购买的加量包积分已改为永久有效",
+  greeting: "你好：",
+  content: `通知你一项账户变更：从 12 月 7 日起，ReadGZH 付费购买的加量包积分不再有 30 天有效期，改为永久有效。
+
+你账户里目前剩余的加量包积分：${remaining.toLocaleString("en-US")} 积分，已全部改为永久有效，不需要任何操作。可以在控制台随时查看：
+https://readgzh.site/dashboard
+
+有任何问题，直接回复这封邮件即可。
+
+ReadGZH 团队`,
+});
+
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -83,6 +104,22 @@ Deno.serve(async (req) => {
   const { data: isAdmin } = await svc.rpc("has_role", { _user_id: u.user.id, _role: "admin" });
   if (!isAdmin) return json({ error: "forbidden" }, 403);
   const { id } = await req.json().catch(() => ({}));
+  if (id === "pack-permanent-20261210") {
+    const results: Record<string, unknown> = {};
+    for (const [i, [to, remaining]] of Object.entries(PACK_PERMANENT).entries()) {
+      try {
+        results[to] = await sendTemplateEmail("system-notice", to, {
+          templateData: packNotice(remaining),
+          idempotencyKey: `pack-permanent-20261210-${i}`,
+          replyTo: "sweeyeah@hotmail.com",
+        });
+      } catch (e) {
+        results[to] = { error: String((e as Error).message ?? e) };
+      }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    return json(results);
+  }
   const r = REPLIES[id];
   if (!r) return json({ error: "unknown_reply" }, 400);
   const res = await sendTemplateEmail("system-notice", r.to, {
