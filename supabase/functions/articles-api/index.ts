@@ -16,10 +16,9 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // Query-parameter keys leak into logs, browser history and Referer headers.
 function extractApiKey(req: Request, _url: URL): string | null {
   const authHeader = req.headers.get("authorization");
-  if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7);
-  }
-  return null;
+  const match = authHeader?.trim().match(/^Bearer\s+(.+)$/i);
+  const key = match?.[1]?.trim();
+  return key ? key : null;
 }
 
 // Hash API key (same logic as other functions)
@@ -107,6 +106,19 @@ Deno.serve(async (req) => {
       const keyHash = await hashKey(apiKey);
       const { data } = await supabase.rpc("validate_api_key", { p_key_hash: keyHash, p_credit_cost: 0 });
       isAuthenticated = data?.valid === true;
+      // A supplied but unrecognised key must not silently fall back to the
+      // anonymous IP quota: that surfaces as a misleading 429.
+      if (!isAuthenticated) {
+        return new Response(
+          JSON.stringify({
+            success: false, code: "invalid_api_key", error: "invalid_api_key",
+            message: "API Key 无效、已删除或未找到，本次请求未按匿名访问处理。",
+            hint: "请在控制台复制当前有效的 sk_live_... Key，放在请求头 Authorization: Bearer sk_live_...，注意不要带多余空格或换行。",
+            dashboard_url: "https://readgzh.site/dashboard", docs_url: "https://readgzh.site/docs",
+          }),
+          { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json", "X-Credit-Cost": "0" } }
+        );
+      }
     }
 
     if (!isAuthenticated) {
