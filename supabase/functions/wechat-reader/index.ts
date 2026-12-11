@@ -702,7 +702,7 @@ async function tryDirectFetch(url: string): Promise<string | null> {
 // edge invocation (which used to cause 502s at the gateway).
 async function tryFirecrawl(url: string, apiKey: string): Promise<{ html: string | null; markdown: string | null }> {
   console.log("Attempting Firecrawl fallback");
-  const response = await fetchWithTimeout("https://api.firecrawl.dev/v1/scrape", {
+  const response = await fetchWithTimeout("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
