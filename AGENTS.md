@@ -1,5 +1,7 @@
 # Project Rules
 
+- Restore WeChat data-math-raw nodes to inert LaTeX text before attribute/tag sanitization and text extraction; preserve delimiters and never allow SVG through for formulas — why: formula source lives in attributes, not visible text.
+
 - Convert WeChat video players into inert original-article links before extraction sanitization; classify video-only bodies before conversion so security filtering cannot erase media context or bypass the existing refund path.
 
 - Keep `.env` tracked in git (never add it to `.gitignore`) — Lovable publish builds read it from the repo; removing it caused a blank published site. It only contains public values.

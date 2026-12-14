@@ -506,9 +506,24 @@ function deepExtractText(el: Element): string {
   return parts.join("");
 }
 
+// Recover inert formula text before removing attributes and unsafe SVG markup.
+function restoreWechatMath(html: string): string {
+  if (!html.includes("data-math-raw")) return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  if (!doc) return html;
+  for (const node of Array.from(doc.querySelectorAll("[data-math-raw]"))) {
+    const raw = node.getAttribute("data-math-raw") || "";
+    if (!raw.trim()) continue;
+    // The DOM decodes entities once; createTextNode escapes markup on serialization.
+    // Keep existing inline/block delimiters and backslashes exactly as authored.
+    node.parentNode?.replaceChild(doc.createTextNode(raw), node);
+  }
+  return doc.body?.innerHTML || html;
+}
+
 // Clean and extract formatted HTML from WeChat content
 function extractFormattedContent(html: string, sourceUrl?: string): { contentHtml: string; textContent: string; isVideoOnly: boolean } {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  const doc = new DOMParser().parseFromString(restoreWechatMath(html), "text/html");
   if (!doc) return { contentHtml: "", textContent: "", isVideoOnly: false };
 
   const contentEl = doc.querySelector("#js_content");
@@ -941,7 +956,7 @@ async function handleReadMode(slug: string | null, articleId: string | null, par
 
   // Prefer raw_html when available: keeps images in original position (proxied for SSR,
   // preserved as URLs for AI text/markdown). Falls back to cleaned-text content.
-  const htmlWithImages: string | null = article.raw_html || null;
+  const htmlWithImages: string | null = article.raw_html ? restoreWechatMath(article.raw_html) : null;
   let contentBody: string = htmlWithImages
     ? proxyImagesForSsr(sanitizeHtmlForSsr(replaceVideoIframesForSsr(htmlWithImages, article.source_url)))
     : formatContentToHtml(article.content);
