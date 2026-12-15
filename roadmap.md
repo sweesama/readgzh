@@ -4,7 +4,7 @@
 
 - [x] Restore inline/block WeChat formula source before sanitization; 10 regression tests and the production Deno DOM extraction/Markdown fixture passed. The user's original article URL was not provided, and already-stripped cached formulas cannot be reconstructed automatically.
 - [x] Deploy the reader, verify a live cached Markdown read, and send the approved short reply to the formula feedback.
-- [ ] Resume conversion review after the formula fix — deferred at the owner's request.
+- [x] Resume conversion review after the formula fix.
 
 - [x] Complete an evidence-based platform review and correct unsupported claims.
 - [x] Add vendor-neutral quota guidance without exposing credentials or changing allowances.
@@ -28,3 +28,10 @@
 - [x] Add accurate permanent-pack, one-time annual-card and submitted-links workflow announcements to 新鲜事.
 - [x] Clarify purchased-pack validity and unchanged reward/quota rules in developer docs.
 - [x] Verify the announcement and docs in the preview and run relevant regression tests (11 tests passed; desktop/mobile and links verified).
+
+# Sign-up and activation conversion
+
+- [x] Dashboard quick start: in-page key test (key verified first, then article read) and copy-ready Cursor/MCP, n8n-Feishu, Python and curl setup; checked signed in on desktop and mobile widths.
+- [x] Homepage anonymous limit: centered sign-up dialog replaces the corner toast; checked with a simulated limit response.
+- [ ] Release to the live site — needs the owner to Publish.
+- [ ] Review results after ~2 weeks (share of new keys with a first call; sign-ups from the limit dialog) before starting the paid top-up prompt step.

@@ -7,7 +7,8 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { supabase } from "@/integrations/supabase/client";
-import { trackConvertArticle } from "@/lib/analytics";
+import { trackConvertArticle, trackGaEvent } from "@/lib/analytics";
+import SignupWallDialog from "@/components/home/SignupWallDialog";
 
 const ANON_COUNT_KEY = "readgzh_anon_extractions";
 const REGISTER_NUDGE_AT = 3;
@@ -28,6 +29,7 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
   const navigate = useNavigate();
   const [url, setUrl] = useState(initialUrl);
   const [isLoading, setIsLoading] = useState(false);
+  const [wallOpen, setWallOpen] = useState(false);
 
   const handleSubmit = async () => {
     const trimmedUrl = url.trim();
@@ -97,16 +99,8 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
       // Tiered wall-hit guidance: anonymous → register free key; logged-in → top up.
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session && isAnonRateLimitError(message)) {
-        toast({
-          title: "今天的免费次数用完了",
-          description: "注册免费账号，每天可领 30 积分，不受 IP 限制。",
-          duration: 10000,
-          action: (
-            <ToastAction altText="免费注册" onClick={() => navigate("/dashboard")}>
-              免费注册
-            </ToastAction>
-          ),
-        });
+        trackGaEvent("anon_limit_wall", { action: "shown" });
+        setWallOpen(true);
       } else if (sessionData.session && (isCreditsExhaustedError(message) || isAnonRateLimitError(message))) {
         toast({
           title: "积分不够了",
@@ -132,6 +126,14 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
 
   return (
     <section className="relative overflow-hidden">
+      <SignupWallDialog
+        open={wallOpen}
+        onOpenChange={setWallOpen}
+        onRegister={() => {
+          trackGaEvent("anon_limit_wall", { action: "register_click" });
+          navigate("/dashboard?from=limit");
+        }}
+      />
       <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-background" />
       <div className="relative container mx-auto px-4 pt-20 pb-12 md:pt-28 md:pb-16">
         <div className="max-w-3xl mx-auto text-center">

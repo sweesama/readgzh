@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import Footer from "@/components/home/Footer";
 import SEO from "@/components/SEO";
 import BillingHistory from "@/components/dashboard/BillingHistory";
+import QuickStart from "@/components/dashboard/QuickStart";
 import { clearAuthAttempt, markAuthAttempt, trackCheckoutHandoff, trackReturnedPurchase } from "@/lib/analytics";
 
 interface ApiKey {
@@ -929,6 +930,17 @@ const DashboardPage = () => {
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
+              <p className="text-sm text-muted-foreground mt-3">
+                下方的「快速开始」已经填好这个 Key，现在就可以
+                <button
+                  type="button"
+                  className="text-primary underline mx-1"
+                  onClick={() => document.getElementById("quick-start")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  在线测试并复制配置
+                </button>
+                。
+              </p>
               <Button variant="ghost" size="sm" className="mt-3" onClick={() => setNewKey(null)}>
                 我已保存，关闭提示
               </Button>
@@ -1037,6 +1049,13 @@ const DashboardPage = () => {
           </CardContent>
         </Card>
 
+        <QuickStart
+          apiKey={newKey}
+          hasActiveKey={keys.some((k) => k.is_active)}
+          onTested={() => { fetchBalance(); fetchUsage(); fetchKeys(); }}
+          onBuyCredits={() => setBuyDialogOpen(true)}
+        />
+
         {/* Usage Details */}
         {usage.length > 0 && (
           <Card>
@@ -1101,20 +1120,6 @@ const DashboardPage = () => {
               <p className="text-muted-foreground">所有类型的文章（普通图文、图片消息等）统一消耗 3 积分</p>
             </div>
             <p className="text-xs text-muted-foreground mt-3">💡 已缓存文章的读取永远免费，不消耗积分</p>
-          </CardContent>
-        </Card>
-
-        {/* Quick Start Guide */}
-        <Card>
-          <CardHeader>
-            <CardTitle>快速开始</CardTitle>
-            <CardDescription>在 API 请求中添加 Authorization 头即可使用</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <pre className="bg-muted p-4 rounded-lg text-sm overflow-x-auto font-mono">
-{`curl "https://api.readgzh.site/rd?url=微信文章链接" \\
-  -H "Authorization: Bearer sk_live_你的Key"`}
-            </pre>
           </CardContent>
         </Card>
       </main>

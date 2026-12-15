@@ -22,3 +22,4 @@
 - Keep recurring annual checkout distinct from the manually fulfilled one-time annual-card contact option — why: subscription checkout must never be described as non-renewing.
 - articles-api returns 401 invalid_api_key when a Bearer key is supplied but not recognised, never the anonymous IP quota — why: silent fallback produced misleading anonymous 429s.
 - Keep cron.job_run_details trimmed by the daily purge-cron-history job (7-day retention) — why: unbounded run history filled 6.7 GB of disk.
+- Dashboard quick start verifies a key with the zero-cost articles-api request before reading, and builds requests/snippets in src/lib/quickstart.ts with the key only in the Authorization header — why: cached /rd reads return 200 without checking the key, so a read alone cannot prove a key works.
