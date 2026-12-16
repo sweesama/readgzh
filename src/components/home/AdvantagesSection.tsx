@@ -7,7 +7,7 @@ const advantages = [
   { icon: Images, title: "支持图片消息模板", desc: "自动识别「小绿书」图集格式，提取图片和文字，图文消息都能处理" },
   { icon: Split, title: "长文智能分页", desc: "超长文章按段落边界拆分为 ~40KB 分块，通过 ?part=N 逐段读取" },
   { icon: Brain, title: "AI 智能摘要", desc: "Pro 专属：?mode=summary 获取结构化摘要，无需读全文即可获取核心情报" },
-  { icon: FileText, title: "纯 HTML 直出", desc: "无需 JavaScript 渲染，AI 爬虫直接获取完整内容，兼容所有 AI 平台" },
+  { icon: FileText, title: "Markdown 正文", desc: "阅读链接默认返回 Markdown，支持按需请求 HTML。无法联网的 AI 可用复制全文的方式阅读" },
   { icon: Cloud, title: "云端零安装", desc: "无需本地部署、无需浏览器插件，一个 URL 搞定，随时随地可用" },
   { icon: Database, title: "共享缓存", desc: "已抓取文章进入共享缓存，命中缓存时不扣积分，多个 Agent 共享同一份数据" },
 ];

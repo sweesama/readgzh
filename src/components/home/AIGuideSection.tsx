@@ -1,56 +1,41 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Copy, Check, MessageSquare } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import ReadingPrompt from "@/components/ReadingPrompt";
+import { sampleReadUrl } from "@/lib/articlePrompt";
 
-const API_BASE = "https://api.readgzh.site";
-
-const AI_GUIDE_TEMPLATE = `请帮我阅读这篇微信公众号文章，你可以通过访问以下链接获取文章全文：
-${API_BASE}/rd?url=（把微信文章链接粘贴在这里）
-
-例如：${API_BASE}/rd?url=https://mp.weixin.qq.com/s/xxxxx
-
-请直接访问上面的链接，返回的就是文章的完整内容。`;
-
-const AIGuideSection = () => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(AI_GUIDE_TEMPLATE);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    toast({ title: "已复制！", description: "直接粘贴给 AI 即可" });
-  };
-
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="flex items-center gap-2 justify-center mb-3">
-          <MessageSquare className="h-5 w-5 text-primary" />
-          <h2 className="text-2xl font-bold text-center">直接告诉 AI 怎么用</h2>
+const AIGuideSection = () => (
+  <section aria-labelledby="wechat-ai-question" className="container mx-auto px-4 py-8">
+    <div className="max-w-2xl mx-auto space-y-4">
+      <h2 id="wechat-ai-question" className="text-xl sm:text-2xl font-bold tracking-tight text-balance">
+        ChatGPT 打不开公众号文章，怎么让它读到正文？
+      </h2>
+      <p className="text-sm leading-7 text-muted-foreground sm:text-base">
+        在上方粘贴链接，点「生成」。在结果页点「复制提问和链接」，再粘贴给能联网的 AI。
+        如果只读到了标题或验证页，改用「复制全文」。总结前先核对标题、作者和正文末段。
+      </p>
+      <div className="rounded-xl border bg-card p-5 space-y-3">
+        <div>
+          <p className="text-xs font-medium text-muted-foreground mb-1">用一篇已缓存的文章试试</p>
+          <a href={sampleReadUrl} target="_blank" rel="noopener noreferrer"
+            className="text-base font-medium text-primary underline-offset-4 hover:underline">
+            GEO还没搞明白，同行已经在做AEO了
+            <ArrowUpRight className="inline-block ml-1 h-4 w-4" aria-hidden />
+          </a>
+          <p className="text-sm text-muted-foreground mt-1">阿然的奇思妙想 · 2026 年 9 月 8 日</p>
         </div>
-        <p className="text-center text-muted-foreground mb-4 text-sm">
-          复制下面这段话，直接发给任何 AI（ChatGPT、Claude、Gemini 等），它就能自动读取微信文章了
-        </p>
-        <Card className="border-2 border-dashed border-primary/30 bg-muted/50">
-          <CardContent className="pt-4 pb-3">
-            <pre className="whitespace-pre-wrap text-sm text-foreground leading-relaxed font-sans">
-              {AI_GUIDE_TEMPLATE}
-            </pre>
-            <div className="flex justify-end mt-3">
-              <Button variant="outline" size="sm" onClick={handleCopy}>
-                {copied ? <><Check className="mr-2 h-4 w-4" />已复制</> : <><Copy className="mr-2 h-4 w-4" />复制这段话</>}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-        <p className="text-center text-xs text-muted-foreground mt-3">
-          💡 无需注册，每天免费 10 积分 · 注册后每天 30 积分 · <a href="/pricing" className="text-primary hover:underline">Pro 会员</a>每月 2000 积分
-        </p>
+        <ReadingPrompt readUrl={sampleReadUrl} example />
       </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-primary underline underline-offset-4">
+        <Link to="/guides/ai-read-wechat#check-reading">怎么核对 AI 读到了哪里？</Link>
+        <Link to="/guides/wechat-to-markdown">保存为 Markdown</Link>
+        <Link to="/guides/compare-wechat-articles">对比多篇文章</Link>
+      </div>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        匿名每个 IP 每天 10 积分，注册后每天可领 30 积分。新文章每篇 3 积分，缓存命中不扣积分，仍有频率限制。
+        <Link to="/pricing" className="ml-1 text-primary hover:underline">查看额度</Link>
+      </p>
     </div>
-  );
-};
+  </section>
+);
 
 export default AIGuideSection;
