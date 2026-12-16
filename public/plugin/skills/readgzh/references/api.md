@@ -5,6 +5,9 @@ the MCP tools described in `SKILL.md`.
 
 Base URL: `https://api.readgzh.site`
 
+Ordinary GET /rd returns UTF-8 Markdown in `text/plain` unless the key has a saved preference.
+An explicit `format=text` or `format=html` overrides it. Encode the full WeChat URL as a single query value.
+
 | Endpoint | Description |
 | --- | --- |
 | `GET /rd?url={wechat_url}&format=text` | Extract an article by URL, Markdown output |
@@ -26,7 +29,7 @@ Authorization: Bearer sk_live_...
 
 Free keys: https://readgzh.site/dashboard
 
-## Response headers
+## Response headers when present
 
 `X-Cache` (HIT/MISS), `X-Credit-Cost`, `X-Credits-Remaining`,
 `X-Total-Parts`, `X-Current-Part`, `X-Powered-By`.

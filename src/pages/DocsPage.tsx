@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Copy, CheckCircle, Code, Globe, Bot, Search, BookOpen, Zap, Key, Cog } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import SEO from "@/components/SEO";
+import { sampleReadUrl } from "@/lib/articlePrompt";
 
 const SITE_URL = "https://readgzh.site";
 const API_URL = "https://api.readgzh.site";
@@ -87,13 +88,12 @@ const DocsPage = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-muted-foreground">
-              最简单的方式：直接在浏览器访问以下 URL，即可获得 AI 可读的文章页面。
+              先打开一篇已缓存的公开文章，检查标题、作者和原文链接。这个请求不需要密钥，不能用于验证密钥是否有效。
             </p>
-            <CodeBlock label="浏览器直接访问">
-{`${API_URL}/rd?url=https://mp.weixin.qq.com/s/你的文章ID`}
-            </CodeBlock>
+            <CodeBlock label="浏览器打开示例正文">{sampleReadUrl}</CodeBlock>
             <p className="text-sm text-muted-foreground">
-              返回一个精简的 HTML 页面，AI 可以直接读取全文内容。
+              普通 GET 请求默认返回 UTF-8 Markdown（<code>text/plain</code>）。如果密钥设有输出偏好，省略格式时使用该偏好。
+              显式设置 <code>format=text</code> 或 <code>format=html</code> 优先。摘要模式另行返回 JSON。
             </p>
           </CardContent>
         </Card>
@@ -139,11 +139,11 @@ const DocsPage = () => {
             <div className="space-y-3">
               <h3 className="font-semibold text-lg">2. 读取已缓存文章</h3>
               <p className="text-sm text-muted-foreground">
-                通过 slug 或 ID 获取已缓存的文章内容（返回 HTML）。
+                通过 slug 或 ID 读取已缓存的文章。需要 Markdown 时可显式指定 format=text。
               </p>
               <CodeBlock label="GET 请求">
 {`# 通过 slug
-GET ${API_URL}/rd?s=article-title
+GET ${API_URL}/rd?s=article-title&format=text
 
 # 通过 ID
 GET ${API_URL}/rd?id=abc123-...`}
@@ -194,13 +194,14 @@ GET ${API_URL}/rd?s=article-title&part=2`}
             <div className="space-y-3">
               <h3 className="font-semibold text-lg">3. 一步到位（推荐）</h3>
               <p className="text-sm text-muted-foreground">
-                GET 请求直接传入微信链接，自动抓取并返回可读 HTML。适合让 AI 直接访问。
+                把完整的公开微信文章链接存入环境变量 WECHAT_URL，作为一个查询参数传给 /rd。
               </p>
               <CodeBlock label="GET 请求">
-{`GET ${API_URL}/rd?url=https://mp.weixin.qq.com/s/xxxxx`}
+{`curl -G "${API_URL}/rd" \\
+  --data-urlencode "url=$WECHAT_URL" --data "format=text"`}
               </CodeBlock>
               <p className="text-sm text-muted-foreground">
-                返回精简的 HTML 页面，无需额外处理即可被 AI 直接读取。
+                长链接中的 &amp;、# 和已有的转义字符必须一起编码。使用客户端的查询参数功能时直接传入原始链接，让客户端编码一次。请勿把密钥放进 URL。
               </p>
             </div>
           </CardContent>
@@ -516,11 +517,12 @@ curl -o ~/.openclaw/workspace/skills/readgzh/SKILL.md \\
                 <li>请求方式选择 GET，URL 填入：</li>
               </ol>
               <CodeBlock label="API 请求">
-{`https://api.readgzh.site/rd?url={{微信文章链接}}`}
+{`${API_URL}/rd`}
               </CodeBlock>
               <ol className="list-decimal pl-5 space-y-2 text-sm text-muted-foreground" start={3}>
                 <li>添加 Header：<code className="bg-muted px-1.5 py-0.5 rounded text-xs">Authorization: Bearer sk_live_你的Key</code></li>
-                <li>返回类型选择「文本」，即可获取文章 HTML 内容</li>
+                <li>查询参数 url 填入完整微信链接，format 填 text。由 HTTP 客户端编码参数。</li>
+                <li>返回类型选择「文本」，读取 Markdown 正文。</li>
               </ol>
             </div>
 
@@ -542,9 +544,9 @@ curl -o ~/.openclaw/workspace/skills/readgzh/SKILL.md \\
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-muted-foreground">
-              API 调用需持有有效授权（API Key）。未授权请求受严格 IP 频率限制（每日仅 10 次），
-              且不保证服务稳定性。前往{" "}
-              <Link to="/dashboard" className="text-primary hover:underline">开发者控制台</Link> 免费创建 Key，即享每日 30 积分。不写代码的用法见 <Link to="/guides/ai-read-wechat" className="text-primary hover:underline">如何让 AI 读取微信公众号文章</Link>。
+              匿名读取公开文章的额度为每个 IP 每天 10 积分。每篇未缓存文章消耗 3 积分，缓存读取不扣积分，仍受频率限制。
+              注册后可在 <Link to="/dashboard" className="text-primary hover:underline">开发者控制台</Link> 创建 Key，每天可领 30 积分。
+              网页操作见 <Link to="/guides/ai-read-wechat" className="text-primary hover:underline">如何让 AI 读取微信公众号文章</Link>。
             </p>
 
             <div className="space-y-3">
@@ -570,11 +572,12 @@ curl -o ~/.openclaw/workspace/skills/readgzh/SKILL.md \\
             <div className="space-y-3">
               <h3 className="font-semibold text-lg">使用方式</h3>
               <p className="text-sm text-muted-foreground">
-                在请求中添加 <code className="bg-muted px-1.5 py-0.5 rounded text-xs">Authorization</code> 头：
+                将密钥保存在本地环境变量 READGZH_API_KEY 中，通过 Authorization 请求头发送。
               </p>
               <CodeBlock label="带鉴权的 API 请求">
-{`curl "${API_URL}/rd?url=https://mp.weixin.qq.com/s/xxxxx" \\
-  -H "Authorization: Bearer sk_live_你的Key"`}
+{`curl -G "${API_URL}/rd" \\
+  --data-urlencode "url=$WECHAT_URL" --data "format=text" \\
+  -H "Authorization: Bearer $READGZH_API_KEY"`}
               </CodeBlock>
             </div>
 
@@ -602,7 +605,7 @@ curl -o ~/.openclaw/workspace/skills/readgzh/SKILL.md \\
                 <div className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg">
                   <code className="font-semibold text-destructive shrink-0">429</code>
                   <div>
-                    <p className="text-muted-foreground">未授权请求超出严格频率限制（每日 10 次），请注册获取 API Key</p>
+                    <p className="text-muted-foreground">请求过于频繁或已达到额度限制。请查看响应提示，核对凭据或稍后再试。</p>
                   </div>
                 </div>
               </div>

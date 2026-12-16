@@ -15,15 +15,24 @@ import {
 } from "lucide-react";
 import Footer from "@/components/home/Footer";
 import SEO from "@/components/SEO";
+import { sampleReadUrl } from "@/lib/articlePrompt";
+import ReadingPrompt from "@/components/ReadingPrompt";
+
+const title = "ChatGPT 打不开公众号文章怎么办？让 AI 读取正文并核对出处";
+const description = "已有微信公众号文章链接时，如何让 ChatGPT、Claude、DeepSeek 或豆包读到正文？通过一篇公开示例学习核对文末、补充缺失图表，以及复制全文和使用 API 或 MCP 的方法。";
 
 const faqs = [
   {
+    q: "怎么判断 AI 读到了文章末尾？",
+    a: "请它说出标题、作者和最后一段的具体内容，再与微信原文核对。若只复述标题、摘要或验证提示，请补充缺失的正文。图片中的表格和数字需要单独核对。",
+  },
+  {
     q: "ChatGPT 能直接打开我给它的链接吗？",
-    a: "取决于它当前是否开启了联网/浏览工具。开启时通常可以直接抓取 ReadGZH 链接；未开启（或在某些企业/离线环境下）则打不开，这时请改用「复制正文」的方式。ReadGZH 无法控制各家 AI 的联网权限。",
+    a: "有时可以。先把公开微信链接发给 ChatGPT，请它指出文末的具体细节并与原文核对。若能读到所需内容，就可以直接提问。如果对话无法打开网页，请粘贴有权分享的正文。",
   },
   {
     q: "为什么 AI 说它读不到我的微信链接？",
-    a: "微信公众号对站外访问有严格限制，AI 直接请求 mp.weixin.qq.com 链接时通常拿不到正文。先用 ReadGZH 把文章转换成可访问的页面，再把 ReadGZH 生成的链接给 AI。",
+    a: "你和 AI 可能使用不同的浏览器、登录状态和网络环境。同一个链接在微信里能打开，AI 却可能只看到标题或验证页。可以尝试 ReadGZH 的公开阅读链接。如果仍然打不开，点「复制全文」并粘贴到对话中。",
   },
   {
     q: "转换一篇文章要多少积分？",
@@ -35,7 +44,7 @@ const faqs = [
   },
   {
     q: "哪些文章转换不了？",
-    a: "已被删除的文章、仅含视频号内容的推文、需要授权或登录才能查看的内容，通常无法提取，系统会明确报错而不是返回残缺内容。",
+    a: "已被删除的文章、仅含视频号内容的推文、需要授权或登录才能查看的内容，可能无法提取。即使返回了正文，也请核对末段、图片和表格。",
   },
   {
     q: "转换后的内容会被公开吗？",
@@ -56,20 +65,20 @@ const Step = ({ n, title, children }: { n: string; title: string; children: Reac
 const AiReadWechatPage = () => (
   <div className="min-h-screen bg-background">
     <SEO
-      title="如何让 AI 读取微信公众号文章（2026 实操指南）"
-      description="ChatGPT、Claude、DeepSeek、豆包打不开微信公众号链接？本指南给出三种可行做法：生成 AI 可读链接、复制转换后的正文、用 REST API / MCP 接入，并说明真实额度与限制。"
+      title={title}
+      description={description}
       path="/guides/ai-read-wechat"
       ogType="article"
       jsonLd={[
         {
           "@context": "https://schema.org",
           "@type": "Article",
-          headline: "如何让 AI 读取微信公众号文章（2026 实操指南）",
-          description: "ChatGPT、Claude、DeepSeek、豆包打不开微信公众号链接？本指南给出三种可行做法：生成 AI 可读链接、复制转换后的正文、用 REST API / MCP 接入，并说明真实额度与限制。",
+          headline: title,
+          description,
           inLanguage: "zh-CN",
           author: { "@type": "Organization", name: "ReadGZH", url: "https://readgzh.site" },
           datePublished: "2026-08-01",
-          dateModified: "2026-09-27",
+          dateModified: "2026-12-16",
           mainEntityOfPage: "https://readgzh.site/guides/ai-read-wechat",
         },
         {
@@ -88,8 +97,9 @@ const AiReadWechatPage = () => (
           inLanguage: "zh-CN",
           step: [
             { "@type": "HowToStep", name: "复制微信文章链接", text: "在微信中点击右上角「…」→ 复制链接，得到 mp.weixin.qq.com 开头的地址。" },
-            { "@type": "HowToStep", name: "用 ReadGZH 转换", text: "把链接粘贴到 ReadGZH 首页，生成 AI 可访问的公开页面。" },
-            { "@type": "HowToStep", name: "把结果交给 AI", text: "AI 能联网时直接给它 ReadGZH 链接；不能联网时复制转换后的正文粘贴到对话中。" },
+            { "@type": "HowToStep", name: "用 ReadGZH 转换", text: "把有权公开分享的文章链接粘贴到 ReadGZH 首页，生成公开阅读页。" },
+            { "@type": "HowToStep", name: "把结果交给 AI", text: "AI 能联网时点「复制提问和链接」，无法打开网页时点「复制全文」，粘贴到对话中。" },
+            { "@type": "HowToStep", name: "核对结果", text: "核对标题、作者和正文末段，再按原文检查关键图表。" },
           ],
         },
       ]}
@@ -104,17 +114,18 @@ const AiReadWechatPage = () => (
 
       <header className="mb-10">
         <p className="text-sm text-primary font-medium mb-2">使用指南</p>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-          如何让 ChatGPT、Claude、DeepSeek、豆包读取微信公众号文章
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance">
+          {title}
         </h1>
         <p className="text-muted-foreground leading-relaxed">
-          你把一条 <code className="bg-muted px-1 rounded text-sm">mp.weixin.qq.com</code> 链接发给 AI，它却回复「无法访问该网页」或者干脆开始编造内容。
-          原因是微信公众号对站外访问有严格限制，AI 直接请求这类链接时通常拿不到正文。
-          下面是三种目前实际可行的做法，按你的使用场景选一种就行。
+          如果 AI 打开微信链接后只看到了标题或验证页，可以把公开文章链接粘贴到
+          <Link to="/" className="text-primary underline">ReadGZH 首页</Link>，点「生成」，再从结果页复制提问和链接。
+          如果当前对话不能打开网页，直接复制全文。生成的页面可公开访问，请勿提交私密或未获授权的内容。
         </p>
       </header>
 
       <nav aria-label="按任务选择指南" className="mb-8 flex flex-wrap gap-4 text-sm text-primary underline">
+        <a href="#check-reading">核对读文结果</a>
         <Link to="/guides/wechat-to-markdown">公众号转 Markdown 与保存正文</Link>
         <Link to="/guides/compare-wechat-articles">多篇公众号文章对比</Link>
       </nav>
@@ -140,7 +151,7 @@ const AiReadWechatPage = () => (
           <h2 className="text-2xl font-bold">方案 A：AI 能访问网页时，直接给它可读链接</h2>
         </div>
         <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-          适合 ChatGPT（开启联网/搜索）、Claude（开启网页工具）、Perplexity、以及大多数带浏览能力的 AI 客户端。
+          先试微信原文。若 AI 只得到标题、验证页或部分正文，再用下面的方法。联网的对话也可能打不开特定链接。
         </p>
         <div className="space-y-6">
           <Step n="1" title="复制微信文章链接">
@@ -149,16 +160,33 @@ const AiReadWechatPage = () => (
           <Step n="2" title="在 ReadGZH 首页粘贴并生成">
             <p>粘贴后点击「生成」。系统会在服务端抓取文章、剥离样式与微信私有标签，生成一个公开可访问的精简页面。</p>
           </Step>
-          <Step n="3" title="复制链接给 AI">
-            <p>在结果页点「复制链接给 AI」，得到形如 <code className="bg-muted px-1 rounded break-all">https://api.readgzh.site/rd?s=文章标识</code> 的地址。</p>
+          <Step n="3" title="把链接和提问一起复制">
+            <p>在结果页点「复制提问和链接」，把这段话粘贴到 AI 对话。想自己提问时，点「复制链接」即可。</p>
           </Step>
-          <Step n="4" title="给 AI 一句明确的提示">
-            <p className="bg-muted rounded-lg p-3 font-mono text-xs leading-relaxed">
-              请访问这个链接并读取完整正文，然后用中文总结要点，并标注原文出处：&lt;粘贴 ReadGZH 链接&gt;
-            </p>
-            <p>长文可以加 <code className="bg-muted px-1 rounded">&amp;format=text</code> 让输出为 Markdown，更容易被模型解析。</p>
+          <Step n="4" title="核对再使用">
+            <p>核对标题和末段，再抽查一个数字或例子。遇到缺页或图表缺失时，请补充原文片段或截图。</p>
           </Step>
         </div>
+      </section>
+
+      <section id="check-reading" aria-labelledby="check-heading" className="mb-12 scroll-mt-16 rounded-xl border bg-card p-5 sm:p-6">
+        <h2 id="check-heading" className="text-xl font-bold">用一篇文章核对 AI 读到了哪里</h2>
+        <p className="mt-3 text-sm leading-7">
+          试用公众号「阿然的奇思妙想」的文章
+          <a className="text-primary underline" href={sampleReadUrl} target="_blank" rel="noopener noreferrer">《GEO还没搞明白，同行已经在做AEO了》</a>。
+          先把示例提问发给 AI，再展开下面的核对项。
+        </p>
+        <div className="my-4">
+          <ReadingPrompt readUrl={sampleReadUrl} example />
+        </div>
+        <details className="border-t pt-3 text-sm leading-7">
+          <summary className="cursor-pointer font-medium">查看标题以外的两个核对项</summary>
+          <ul className="ml-5 mt-2 list-disc space-y-1">
+            <li>请 AI 说出文末「数据来源」的最后一项。核对时留意「言曦引擎」和「2026 Q2」。</li>
+            <li>检查出处是否指向<a className="text-primary underline" href="https://mp.weixin.qq.com/s/0oYf5WLZHdLpBoNUO1tePQ" target="_blank" rel="noopener noreferrer">微信原文</a>，并区分作者、提取服务和文末服务说明。</li>
+          </ul>
+          <p className="mt-2 text-muted-foreground">2026 年 12 月 16 日核对了这篇缓存文章的 Markdown。答对这些问题只能说明相关片段可见，仍需检查正文和图表。</p>
+        </details>
       </section>
 
       {/* Scenario B */}
@@ -168,14 +196,14 @@ const AiReadWechatPage = () => (
           <h2 className="text-2xl font-bold">方案 B：AI 不能联网时，复制正文粘贴过去</h2>
         </div>
         <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-          适合未开联网的 ChatGPT、部分 DeepSeek / 豆包 / Kimi 会话、公司内网环境，以及任何「打不开外链」的场景。
+          适合无法访问网页的 ChatGPT、Claude、DeepSeek、豆包或 Kimi 会话。
         </p>
         <div className="space-y-6">
           <Step n="1" title="照方案 A 完成转换">
             <p>拿到 ReadGZH 的文章结果页。</p>
           </Step>
           <Step n="2" title="点「复制全文」">
-            <p>复制到的内容是清理后的纯文本（含标题、作者、发布时间和原文链接），不带样式噪音。</p>
+            <p>顶部的「复制内容」和文末的「复制全文」都可复制纯文本。粘贴前检查标题、作者、日期和原文链接是否齐全。</p>
           </Step>
           <Step n="3" title="粘贴进 AI 对话">
             <p className="bg-muted rounded-lg p-3 font-mono text-xs leading-relaxed">
@@ -202,10 +230,10 @@ const AiReadWechatPage = () => (
         <div className="space-y-4 text-sm">
           <div className="rounded-lg border bg-card p-4">
             <p className="font-medium mb-2">REST API</p>
-            <pre className="bg-muted rounded p-3 overflow-x-auto text-xs"><code>{`curl -H "Authorization: Bearer sk_live_..." \\
-  "https://api.readgzh.site/rd?url=<微信文章链接>&format=text"`}</code></pre>
+            <pre className="bg-muted rounded p-3 overflow-x-auto text-xs"><code>{`curl -G "https://api.readgzh.site/rd" \\
+  --data-urlencode "url=$WECHAT_URL" --data "format=text"`}</code></pre>
             <p className="text-muted-foreground mt-2">
-              响应头包含 <code className="bg-muted px-1 rounded">X-Cache</code>、<code className="bg-muted px-1 rounded">X-Credit-Cost</code>、<code className="bg-muted px-1 rounded">X-Credits-Remaining</code>，方便你判断是否命中缓存。
+              把完整的公开微信链接存入环境变量 WECHAT_URL。用 curl 的 --data-urlencode 保留长链接中的参数。普通 GET 请求默认返回 UTF-8 Markdown，显式指定 format=text 可覆盖密钥的输出偏好。
             </p>
           </div>
           <div className="rounded-lg border bg-card p-4">
@@ -215,11 +243,18 @@ const AiReadWechatPage = () => (
             </p>
           </div>
           <div className="rounded-lg border bg-card p-4">
-            <p className="font-medium mb-2">务必带上 API Key</p>
+            <p className="font-medium mb-2">在客户端配置凭据</p>
             <p className="text-muted-foreground">
-              ChatGPT、Claude 的工具运行环境以及 Vercel、Cloudflare 等共享出口 IP，匿名额度经常早已被别人用完。带 Key 请求可绕开 IP 额度。Key 放在请求头，不要放在 URL 里。
+              匿名试用有额度和频率限制。需要使用个人额度时，在客户端的凭据设置中配置 Authorization 请求头。不要把密钥放进链接、提示词或聊天记录。
             </p>
           </div>
+          <p className="text-muted-foreground leading-7">
+            已有一批公开链接？用
+            <a className="text-primary underline" href="https://n8n.io/workflows/19544-archive-queued-wechat-articles-from-google-sheets-to-google-drive-with-readgzh/">
+              n8n 模板从 Google Sheets 读取链接并保存到 Drive
+            </a>
+            ，或查看<Link className="text-primary underline" to="/guides/n8n-feishu-sync">飞书多维表格工作流</Link>。两种流程都需要你提供文章链接。
+          </p>
           <Link to="/docs">
             <Button variant="outline" className="gap-1.5">
               <Code className="h-4 w-4" />查看开发者文档
@@ -269,11 +304,11 @@ const AiReadWechatPage = () => (
           <h2 className="text-2xl font-bold">常见错误与限制</h2>
         </div>
         <ul className="space-y-3 text-sm text-muted-foreground">
-          <li><strong className="text-foreground">直接把微信链接丢给 AI</strong> — 多数情况下拿不到正文，模型可能凭标题编内容。务必先转换。</li>
-          <li><strong className="text-foreground">AI 声称读了但内容对不上</strong> — 说明它其实没抓到页面。换用方案 B 直接粘贴正文。</li>
-          <li><strong className="text-foreground">提取失败</strong> — 已删除文章、仅视频号内容、需要授权的内容无法提取，系统会明确报错。</li>
-          <li><strong className="text-foreground">共享 IP 额度被占满</strong> — 在云端/托管环境调用时请使用 API Key。</li>
-          <li><strong className="text-foreground">超长文章被截断</strong> — 用 <code className="bg-muted px-1 rounded">?part=N</code> 分块读取，或分段粘贴。</li>
+          <li><strong className="text-foreground">AI 只看到了标题</strong> — 先让它指出正文依据。拿不到内容时，改用可读链接或粘贴正文。</li>
+          <li><strong className="text-foreground">AI 声称读了但内容对不上</strong> — 请核对原文和模型引用的段落，必要时用方案 B 补充正文。</li>
+          <li><strong className="text-foreground">提取失败</strong> — 确认原文仍可公开访问。已删除、付费或仅含视频的文章可能无法提取。</li>
+          <li><strong className="text-foreground">遇到限流</strong> — 按返回提示稍后再试。如需使用个人额度，请检查客户端凭据。</li>
+          <li><strong className="text-foreground">超长文章被截断</strong> — 用 <code className="bg-muted px-1 rounded">&amp;part=N</code> 分块读取，或分段粘贴。</li>
           <li><strong className="text-foreground">视频、小程序、投票等交互内容</strong> — 只能保留跳转入口，无法转成文本。</li>
         </ul>
       </section>

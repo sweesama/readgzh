@@ -106,6 +106,32 @@ assert.equal(titles.size, 9 + guideDirs.length);
 }
 
 {
+  const home = new JSDOM(await readFile("dist/index.html", "utf8"), { url: "https://readgzh.site/" });
+  const guide = await readPage("guides/ai-read-wechat");
+  const doc = guide.window.document;
+  const link = home.window.document.querySelector('a[href="/guides/ai-read-wechat#check-reading"]');
+  assert.ok(link && doc.getElementById(link.hash.slice(1)), "home link must target a prerendered verification example");
+  const example = doc.querySelector('#check-reading a[href^="https://api.readgzh.site/rd?s="]');
+  assert.ok(example && new URL(example.href).searchParams.get("format") === "text", "missing cached Markdown example");
+  assert.ok(doc.getElementById("check-reading").textContent.includes("数据来源"), "missing example verification detail");
+  assert.ok(doc.querySelector('a[href^="https://n8n.io/workflows/19544-"]'), "missing published Drive workflow");
+  const faq = await readPage("faq");
+  for (const page of [home, guide, faq]) {
+    assert.doesNotMatch(page.window.document.body.textContent, /把微信(文章)?链接粘贴在这里|微信链接被封锁|通常拿不到正文|任何能访问网页的 AI 都能读取/);
+    assert.match(page.window.document.body.textContent, /复制全文/);
+  }
+  faq.window.close();
+  for (const file of ["llms.txt", "llms-full.txt", ".well-known/openapi.yaml", ".well-known/SKILL.md"]) {
+    const body = await readFile(`dist/${file}`, "utf8");
+    assert.match(body, /UTF-8 Markdown/, file);
+    assert.doesNotMatch(body, /omit for HTML|返回一个精简的 HTML 页面|每日仅 10 次|text\/html` \(default\)/, file);
+  }
+  home.window.close();
+  guide.window.close();
+  console.log("PASS AI reading guide: working example anchor, cache link, n8n and format guidance");
+}
+
+{
   const sitemap = await readFile("dist/sitemap.xml", "utf8");
   assert.ok(!sitemap.includes("/articles"), "sitemap lists /articles");
   assert.ok(!sitemap.includes("/s/"), "sitemap lists an /s/ URL");

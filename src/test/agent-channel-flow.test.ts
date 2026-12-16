@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Keep the edge handlers' AbortSignal and fetch Request in the same runtime.
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";

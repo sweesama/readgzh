@@ -137,7 +137,7 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
       <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-background" />
       <div className="relative container mx-auto px-4 pt-20 pb-12 md:pt-28 md:pb-16">
         <div className="max-w-3xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 whitespace-nowrap">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6">
             <img
               src="/logo.png"
               alt="ReadGZH logo"
@@ -147,18 +147,21 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
               decoding="async"
               className="h-10 w-10 sm:h-14 sm:w-14 md:h-16 md:w-16 shrink-0"
             />
-            <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground tracking-tight">
+            <h1 className="text-base min-[365px]:text-lg sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground tracking-tight text-balance">
               ReadGZH <span className="text-muted-foreground">—</span> 微信文章 AI 阅读器
             </h1>
           </div>
 
-          <p className="text-sm sm:text-lg md:text-xl text-muted-foreground mb-2 whitespace-nowrap">粘贴微信文章链接，一键生成 AI 可访问的页面</p>
-          <p className="text-xs sm:text-base text-muted-foreground mb-8 whitespace-nowrap">ChatGPT、Claude、Perplexity 等 AI 工具可直接阅读</p>
+          <p className="text-sm sm:text-lg md:text-xl text-muted-foreground mb-2 text-balance">粘贴公开公众号文章链接，生成 AI 可读页面</p>
+          <p className="text-xs sm:text-base text-muted-foreground mb-8">把链接发给能联网的 AI，或直接复制全文到对话里</p>
 
           <Card className="max-w-2xl mx-auto shadow-lg border-2">
             <CardContent className="pt-6 pb-6">
               <div className="flex gap-3">
                 <Input
+                  id="wechat-article-url"
+                  aria-label="微信公众号文章链接"
+                  aria-describedby="article-visibility"
                   type="url"
                   placeholder="粘贴微信文章链接（mp.weixin.qq.com/s/...）"
                   value={url}
@@ -180,6 +183,9 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
                   )}
                 </Button>
               </div>
+              <p id="article-visibility" className="mt-3 text-left text-xs leading-relaxed text-muted-foreground">
+                生成的页面公开可访问，文章可能出现在文章库中。请勿提交私密或未获授权的内容。
+              </p>
             </CardContent>
           </Card>
         </div>

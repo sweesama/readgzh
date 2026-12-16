@@ -7,6 +7,8 @@ import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import DOMPurify from "dompurify";
 import SEO from "@/components/SEO";
+import ReadingPrompt from "@/components/ReadingPrompt";
+import { articleReadUrl } from "@/lib/articlePrompt";
 
 const API_BASE = "https://api.readgzh.site";
 const IMAGE_PROXY_BASE = `${API_BASE}/image-proxy`;
@@ -209,13 +211,10 @@ const ArticlePage = () => {
   };
 
   const handleCopyLink = async () => {
-    const slugId = article?.slug?.replace(/^s\//, "") || "";
-    const shareUrl = slugId
-      ? `${API_BASE}/rd?s=${slugId}`
-      : `${API_BASE}/rd?id=${article?.id}`;
-    await navigator.clipboard.writeText(shareUrl);
+    if (!article) return;
+    await navigator.clipboard.writeText(articleReadUrl(article));
     setLinkCopied(true);
-    toast({ title: "链接已复制", description: "发送给 ChatGPT、Claude 等 AI 即可直接阅读此文章" });
+    toast({ title: "链接已复制", description: "如果 AI 无法打开链接，可改用「复制全文」。" });
     setTimeout(() => setLinkCopied(false), 2000);
   };
 
@@ -342,6 +341,14 @@ const ArticlePage = () => {
 
       {/* Article */}
       <div className="container mx-auto px-4 py-8 max-w-3xl">
+        {!aiView && (
+          <aside aria-label="把文章交给 AI" className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <ReadingPrompt key={article.id} readUrl={articleReadUrl(article)} />
+            <p className="mt-2 text-sm text-muted-foreground">
+              AI 打不开链接？点顶部的「复制内容」，直接粘贴正文。
+            </p>
+          </aside>
+        )}
         <article className={`rounded-2xl shadow-sm border p-6 md:p-10 ${aiView ? "bg-muted/50 font-mono text-sm" : "bg-card"}`}>
           {/* Header */}
           <header className="mb-8 pb-6 border-b">
@@ -395,7 +402,7 @@ const ArticlePage = () => {
             </div>
             <div className="mt-6 p-4 bg-muted rounded-lg">
               <p className="text-sm text-muted-foreground">
-                💡 <strong>使用方法：</strong>点击"复制链接给 AI"，然后粘贴到 ChatGPT、Claude 或其他 AI 对话中，AI 即可直接阅读此文章。
+                把链接发给能联网的 AI。请对照原文检查标题、末段和图表，缺少内容时可复制全文或补充截图。
               </p>
             </div>
 
