@@ -115,7 +115,12 @@ assert.equal(titles.size, 9 + guideDirs.length);
   assert.ok(example && new URL(example.href).searchParams.get("format") === "text", "missing cached Markdown example");
   assert.ok(doc.getElementById("check-reading").textContent.includes("数据来源"), "missing example verification detail");
   assert.ok(doc.querySelector('a[href^="https://n8n.io/workflows/19544-"]'), "missing published Drive workflow");
-  assert.ok(!home.window.document.body.textContent.includes("把微信文章链接粘贴在这里"), "do not copy unfinished URLs");
+  const faq = await readPage("faq");
+  for (const page of [home, guide, faq]) {
+    assert.doesNotMatch(page.window.document.body.textContent, /把微信(文章)?链接粘贴在这里|微信链接被封锁|通常拿不到正文|任何能访问网页的 AI 都能读取/);
+    assert.match(page.window.document.body.textContent, /复制全文/);
+  }
+  faq.window.close();
   for (const file of ["llms.txt", "llms-full.txt", ".well-known/openapi.yaml", ".well-known/SKILL.md"]) {
     const body = await readFile(`dist/${file}`, "utf8");
     assert.match(body, /UTF-8 Markdown/, file);

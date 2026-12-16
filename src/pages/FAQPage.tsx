@@ -7,15 +7,15 @@ import SEO from "@/components/SEO";
 const faqs = [
   {
     q: "ReadGZH 是什么？",
-    a: "ReadGZH 是一个微信公众号文章转换工具，能将微信文章转换为 AI 工具（如 ChatGPT、Claude、Perplexity 等）可直接访问的格式。",
+    a: "ReadGZH 从已有的公开微信公众号文章链接提取正文，提供公开阅读页、Markdown、REST API 和 MCP。生成的文章可能出现在文章库中，请勿提交私密或未获授权的内容。",
   },
   {
-    q: "为什么 AI 无法直接读取微信文章？",
-    a: "微信公众号对站外访问有严格限制，AI 工具直接请求 mp.weixin.qq.com 链接时通常拿不到正文。ReadGZH 在服务端抓取文章并清理格式，生成一个 AI 可以直接读取的页面。少数文章（已删除、仅视频、需授权）无法提取，会明确提示失败。",
+    q: "AI 能直接读微信文章时，还需要转换吗？",
+    a: "如果能核对标题、作者和文末细节，只想了解内容时可以直接提问。如果只看到验证页、缺少正文，或想保存 Markdown、对比多篇文章，可以用 ReadGZH 提取正文。已删除、仅含视频或需要授权的文章可能无法提取。",
   },
   {
     q: "支持哪些 AI 工具？",
-    a: "支持所有能访问网页的 AI 工具，包括 ChatGPT、Claude、Perplexity、Gemini、Kimi 等。只要 AI 能通过 URL 获取网页内容，就可以使用。",
+    a: "可以把阅读链接发给能打开网页的 ChatGPT、Claude、Perplexity、Gemini 或 Kimi。能否读取特定链接取决于当前对话的工具和网站访问限制。如果打不开，点「复制全文」并把正文粘贴到对话中。",
   },
   {
     q: "使用 ReadGZH 需要注册吗？",
@@ -43,7 +43,7 @@ const faqs = [
   },
   {
     q: "支持豆包、DeepSeek 等国产 AI 吗？",
-    a: "支持。ReadGZH 生成的是普通公开网页链接，任何能访问网页的 AI 都能读取，包括豆包、DeepSeek、Kimi、通义千问等。对于支持插件或 MCP 的平台（如 Coze、Dify、FastGPT），还可以导入我们的 OpenAPI 规范或 MCP 服务直接集成。",
+    a: "可以在豆包、DeepSeek、Kimi、通义千问等对话中粘贴正文。如果当前对话能访问阅读链接，也可以直接发送链接。支持 OpenAPI 或 MCP 的客户端还可以配置相应的接口。",
   },
   {
     q: "和微信自带的 AI 总结有什么区别？",
@@ -59,7 +59,7 @@ const FAQPage = () => (
   <div className="min-h-screen bg-background">
     <SEO
       title="常见问题 FAQ - ReadGZH 微信文章 AI 阅读器"
-      description="ReadGZH 常见问题解答：什么是 ReadGZH、为什么 AI 无法读取微信文章、支持哪些 AI 工具、积分与缓存机制、使用次数限制等。"
+      description="了解 AI 读微信文章时何时需要转换、如何核对正文，以及 ReadGZH 支持的 AI 工具、积分、缓存与使用限制。"
       path="/faq"
       ogType="website"
       jsonLd={{

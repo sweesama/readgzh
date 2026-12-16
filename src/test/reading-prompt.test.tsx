@@ -67,10 +67,12 @@ describe("sharing an extracted article with a chat", () => {
     expect(screen.getByRole("link", { name: /核对 AI/ })).toHaveAttribute("href", "/guides/ai-read-wechat#check-reading");
     fireEvent.click(screen.getByRole("button", { name: "复制示例提问" }));
     await screen.findByText(/已复制，粘贴/);
-    expect(copy).toHaveBeenCalledWith(buildReadingPrompt(sampleReadUrl));
+    expect(copy).toHaveBeenCalledWith(buildReadingPrompt(sampleReadUrl, true));
     const text = copy.mock.calls[0][0];
     expect(text).not.toMatch(/xxxxx|把微信文章链接粘贴在这里|sk_live_|\?key=/);
     expect(text).toContain("正文不全");
+    expect(text).toContain("「数据来源」的最后一项");
+    expect(text).not.toMatch(/言曦引擎|2026 Q2/);
   });
 
   it("copies the current article, leaving the original link and article text out of the prompt", async () => {
@@ -85,7 +87,7 @@ describe("sharing an extracted article with a chat", () => {
     fireEvent.click(await screen.findByRole("button", { name: "复制提问和链接" }));
     await screen.findByText(/已复制，粘贴/);
     expect(copy).toHaveBeenCalledWith(buildReadingPrompt(link));
-    expect(copy.mock.calls[0][0]).not.toMatch(/scene=private|用于测试的正文|示例标题/);
+    expect(copy.mock.calls[0][0]).not.toMatch(/scene=private|用于测试的正文|示例标题|数据来源/);
     fireEvent.click(screen.getByRole("button", { name: "复制链接" }));
     await waitFor(() => expect(copy).toHaveBeenLastCalledWith(link));
     fireEvent.click(screen.getByRole("button", { name: "复制全文" }));

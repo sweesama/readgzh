@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ReadGZH - 微信文章 AI 阅读器 | 让 AI 读懂微信公众号</title>
-    <meta name="description" content="ReadGZH：免费把微信公众号文章转换成 AI 可直接读取的精简页面。粘贴链接即可使用，支持 REST API 与 MCP 协议，可配合 ChatGPT、Claude、DeepSeek、豆包等工具。命中缓存的文章不扣积分。">
+    <meta name="description" content="ReadGZH 提取公开微信公众号文章正文，生成阅读链接和 Markdown。ChatGPT 只看到标题或验证页时，可粘贴全文并核对原文。支持 REST API 和 MCP，缓存读取不扣积分。">
     <meta name="author" content="ReadGZH" />
     <meta name="keywords" content="微信文章,AI阅读器,公众号,ChatGPT,Claude,Perplexity,微信公众号,AI读取" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -67,7 +67,7 @@
       "@type": "WebApplication",
       "name": "ReadGZH",
       "url": "https://readgzh.site",
-      "description": "ReadGZH 是一款微信公众号文章 AI 阅读工具。通过服务端代理抓取并清理文章内容，生成 AI 可直接访问的公开链接，输出比原始微信 HTML 更精简。支持 ChatGPT、Claude、DeepSeek、豆包等能访问网页的 AI 工具。",
+      "description": "ReadGZH 从用户提供的公开微信公众号文章链接提取正文，生成公开阅读页和 Markdown。可复制正文交给 AI 阅读、对比和核对出处，也可通过 REST API 或 MCP 接入工作流。",
       "applicationCategory": "UtilityApplication",
       "operatingSystem": "Web",
       "inLanguage": [
@@ -83,7 +83,7 @@
         "Smart chunking for long articles (40KB+ auto-split)",
         "AI-generated structured summaries (Pro)",
         "MCP Server protocol support",
-        "Zero-JS SSR HTML output"
+        "UTF-8 Markdown and optional HTML output"
       ],
       "softwareVersion": "2.1",
       "offers": {
@@ -118,8 +118,8 @@
     </script>
     <meta property="og:title" content="ReadGZH - 微信文章 AI 阅读器 | 让 AI 读懂微信公众号">
   <meta name="twitter:title" content="ReadGZH - 微信文章 AI 阅读器 | 让 AI 读懂微信公众号">
-    <meta property="og:description" content="ReadGZH：免费把微信公众号文章转换成 AI 可直接读取的精简页面。粘贴链接即可使用，支持 REST API 与 MCP 协议，可配合 ChatGPT、Claude、DeepSeek、豆包等工具。">
-  <meta name="twitter:description" content="ReadGZH：免费把微信公众号文章转换成 AI 可直接读取的精简页面。粘贴链接即可使用，支持 REST API 与 MCP 协议，可配合 ChatGPT、Claude、DeepSeek、豆包等工具。">
+    <meta property="og:description" content="ReadGZH 提取公开微信公众号文章正文，生成阅读链接和 Markdown。ChatGPT 只看到标题或验证页时，可粘贴全文并核对原文。支持 REST API 和 MCP，缓存读取不扣积分。">
+    <meta name="twitter:description" content="ReadGZH 提取公开微信公众号文章正文，生成阅读链接和 Markdown。ChatGPT 只看到标题或验证页时，可粘贴全文并核对原文。支持 REST API 和 MCP，缓存读取不扣积分。">
 
 </head>
 
@@ -128,12 +128,12 @@
     <noscript>
       <header>
         <h1>ReadGZH - 微信文章 AI 阅读器</h1>
-        <p>ReadGZH 把微信公众号文章转换成更适合 AI 读取的精简内容：服务端抓取后剥离样式与私有标签，生成 AI 可直接访问的公开链接。可配合 ChatGPT、Claude、DeepSeek、豆包等能访问网页的 AI 工具使用；命中缓存的文章读取不扣积分。</p>
+        <p>ReadGZH 提取公开微信公众号文章正文，生成阅读链接和 Markdown。ChatGPT 只看到标题或验证页时，可粘贴全文并核对原文。支持 REST API 和 MCP，缓存读取不扣积分。</p>
       </header>
       <main>
         <section id="why-readgzh">
           <h2>为什么需要 ReadGZH？</h2>
-          <p>微信公众号对外部 HTTP 请求有严格的访问限制，AI 工具直接请求 mp.weixin.qq.com 链接通常拿不到正文。ReadGZH 通过服务端代理抓取文章，清理后生成一个 AI 可直接访问的公开链接。部分文章（已删除、仅视频、需要授权）可能无法提取，这种情况会明确报错。</p>
+          <p>如果 AI 能读到微信原文，请先核对作者和文末细节。遇到验证页、正文不全，或想保存 Markdown 时，可尝试转换有权公开分享的文章。生成的页面公开可访问。已删除、仅含视频或需要授权的文章可能无法提取。</p>
         </section>
         <section id="how-it-works">
           <h2>工作原理</h2>
@@ -144,7 +144,7 @@
             <li><strong>精简</strong> — 压缩空标签与嵌套容器，减少 AI 读取时的 token 开销</li>
             <li><strong>代理</strong> — 图片通过 CDN 代理转发，缓解微信图片链接过期问题</li>
             <li><strong>缓存</strong> — 文章存入共享缓存，后续读取不扣积分</li>
-            <li><strong>输出</strong> — 纯 SSR HTML 直出，零 JavaScript 依赖</li>
+            <li><strong>输出</strong> — 提供 UTF-8 Markdown 和可选的 HTML</li>
           </ol>
         </section>
         <section id="feature-cache">
@@ -161,13 +161,13 @@
         </section>
         <section id="core-api">
           <h2>核心 API</h2>
-          <p>基础用法：GET https://api.readgzh.site/rd?url={微信文章链接}。添加 &amp;format=text 获取 Markdown 输出（推荐）。通过 &amp;part=N 分块读取长文章。Pro 用户可使用 &amp;mode=summary 获取 AI 结构化摘要。</p>
+          <p>向 https://api.readgzh.site/rd 发送 GET 请求，将完整微信链接作为 url 参数编码一次。默认输出 Markdown，密钥可保存格式偏好。显式传入 format=text 或 format=html 优先。用 part=N 分块读取长文章。</p>
           <p>认证方式：请求头携带 Authorization: Bearer sk_live_... 可获得更高配额。未缓存文章每篇 3 积分；免费注册用户每日可领取 30 积分；未携带 Key 的匿名请求为每 IP 每天 10 积分。</p>
         </section>
 
         <section>
           <h2>如何使用</h2>
-          <p>复制以下提示词发给任何 AI 工具即可：「请帮我阅读这篇微信公众号文章，你可以通过访问以下链接获取内容：https://api.readgzh.site/rd?url=（把微信链接粘贴在这里）」</p>
+          <p>在结果页点「复制提问和链接」，把内容粘贴给能打开网页的 AI。如果打不开链接，点「复制全文」。请对照原文核对标题、作者和正文末段。</p>
         </section>
         <nav>
           <h2>站内导航</h2>

@@ -55,7 +55,7 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="ReadGZH - 微信文章 AI 阅读器 | 让 AI 读懂微信公众号"
-        description="ReadGZH：粘贴微信公众号文章链接，一键生成 AI 可直接读取的精简页面。支持 REST API 与 MCP 协议，可配合 ChatGPT、Claude、DeepSeek、豆包等工具使用；缓存文章读取不扣积分。"
+        description="ReadGZH 提取公开微信公众号文章正文，生成阅读链接和 Markdown。ChatGPT 只看到标题或验证页时，可粘贴全文并核对原文。支持 REST API 和 MCP，缓存读取不扣积分。"
         path="/"
         ogType="website"
         jsonLd={SITE_SCHEMA}

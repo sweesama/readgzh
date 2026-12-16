@@ -8,7 +8,7 @@ type Props = { readUrl: string; example?: boolean };
 export default function ReadingPrompt({ readUrl, example = false }: Props) {
   const [status, setStatus] = useState<"ready" | "copied" | "manual">("ready");
   const [preview, setPreview] = useState(false);
-  const prompt = buildReadingPrompt(readUrl);
+  const prompt = buildReadingPrompt(readUrl, example);
   const label = example ? "复制示例提问" : "复制提问和链接";
 
   async function copyPrompt() {

@@ -28,11 +28,11 @@ const faqs = [
   },
   {
     q: "ChatGPT 能直接打开我给它的链接吗？",
-    a: "取决于它当前是否开启了联网/浏览工具。开启时通常可以直接抓取 ReadGZH 链接；未开启（或在某些企业/离线环境下）则打不开，这时请改用「复制全文」的方式。ReadGZH 无法控制各家 AI 的联网权限。",
+    a: "有时可以。先把公开微信链接发给 ChatGPT，请它指出文末的具体细节并与原文核对。若能读到所需内容，就可以直接提问。如果对话无法打开网页，请粘贴有权分享的正文。",
   },
   {
     q: "为什么 AI 说它读不到我的微信链接？",
-    a: "微信公众号对站外访问有严格限制，AI 直接请求 mp.weixin.qq.com 链接时通常拿不到正文。先用 ReadGZH 把文章转换成可访问的页面，再把 ReadGZH 生成的链接给 AI。",
+    a: "你和 AI 可能使用不同的浏览器、登录状态和网络环境。同一个链接在微信里能打开，AI 却可能只看到标题或验证页。可以尝试 ReadGZH 的公开阅读链接。如果仍然打不开，点「复制全文」并粘贴到对话中。",
   },
   {
     q: "转换一篇文章要多少积分？",
@@ -97,7 +97,7 @@ const AiReadWechatPage = () => (
           inLanguage: "zh-CN",
           step: [
             { "@type": "HowToStep", name: "复制微信文章链接", text: "在微信中点击右上角「…」→ 复制链接，得到 mp.weixin.qq.com 开头的地址。" },
-            { "@type": "HowToStep", name: "用 ReadGZH 转换", text: "把链接粘贴到 ReadGZH 首页，生成 AI 可访问的公开页面。" },
+            { "@type": "HowToStep", name: "用 ReadGZH 转换", text: "把有权公开分享的文章链接粘贴到 ReadGZH 首页，生成公开阅读页。" },
             { "@type": "HowToStep", name: "把结果交给 AI", text: "AI 能联网时点「复制提问和链接」，无法打开网页时点「复制全文」，粘贴到对话中。" },
             { "@type": "HowToStep", name: "核对结果", text: "核对标题、作者和正文末段，再按原文检查关键图表。" },
           ],
@@ -151,7 +151,7 @@ const AiReadWechatPage = () => (
           <h2 className="text-2xl font-bold">方案 A：AI 能访问网页时，直接给它可读链接</h2>
         </div>
         <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-          适合 ChatGPT（开启联网/搜索）、Claude（开启网页工具）、Perplexity、以及大多数带浏览能力的 AI 客户端。
+          先试微信原文。若 AI 只得到标题、验证页或部分正文，再用下面的方法。联网的对话也可能打不开特定链接。
         </p>
         <div className="space-y-6">
           <Step n="1" title="复制微信文章链接">
@@ -189,7 +189,7 @@ const AiReadWechatPage = () => (
         </details>
       </section>
 
-            {/* Scenario B */}
+      {/* Scenario B */}
       <section className="mb-12">
         <div className="flex items-start gap-2 mb-3">
           <ClipboardCopy className="h-5 w-5 text-primary shrink-0 mt-1.5" />

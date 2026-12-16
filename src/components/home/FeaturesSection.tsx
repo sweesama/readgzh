@@ -2,8 +2,8 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Zap, BookOpen, Code } from "lucide-react";
 
 const features = [
-  { icon: Zap, title: "微信链接被封锁", desc: "AI 工具（ChatGPT、Claude 等）直接打开微信公众号链接时，通常拿不到文章正文" },
-  { icon: BookOpen, title: "自动提取内容", desc: "粘贴链接后自动抓取文章内容，支持普通图文和图片消息（小绿书），生成 AI 可访问的公开链接" },
+  { icon: Zap, title: "确认 AI 读到了哪里", desc: "先让 ChatGPT 或 Claude 说出文末的一个细节。如果只看到标题或验证页，再换用正文" },
+  { icon: BookOpen, title: "提取正文和 Markdown", desc: "粘贴公开文章链接，提取普通图文或图片消息中的文字，方便保存、对比和引用" },
   { icon: Code, title: "分享给 AI", desc: "把提问和链接发给能联网的 AI，核对标题和正文末段。打不开时可直接粘贴全文" },
 ];
 

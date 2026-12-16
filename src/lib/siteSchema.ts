@@ -31,7 +31,7 @@ export const SITE_SCHEMA = {
       "@type": "WebApplication",
       "name": "ReadGZH",
       "url": "https://readgzh.site",
-      "description": "ReadGZH 是一款微信公众号文章 AI 阅读工具。通过服务端代理抓取并清理文章内容，生成 AI 可直接访问的公开链接，输出比原始微信 HTML 更精简。支持 ChatGPT、Claude、DeepSeek、豆包等能访问网页的 AI 工具。",
+      "description": "ReadGZH 从用户提供的公开微信公众号文章链接提取正文，生成公开阅读页和 Markdown。可复制正文交给 AI 阅读、对比和核对出处，也可通过 REST API 或 MCP 接入工作流。",
       "applicationCategory": "UtilityApplication",
       "operatingSystem": "Web",
       "inLanguage": [
@@ -47,7 +47,7 @@ export const SITE_SCHEMA = {
         "Smart chunking for long articles (40KB+ auto-split)",
         "AI-generated structured summaries (Pro)",
         "MCP Server protocol support",
-        "Zero-JS SSR HTML output"
+        "UTF-8 Markdown and optional HTML output"
       ],
       "softwareVersion": "2.1",
       "offers": {
