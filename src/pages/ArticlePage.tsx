@@ -12,6 +12,7 @@ import { articleReadUrl } from "@/lib/articlePrompt";
 
 const API_BASE = "https://api.readgzh.site";
 const IMAGE_PROXY_BASE = `${API_BASE}/image-proxy`;
+const toolbarButton = "max-sm:h-auto max-sm:min-h-14 max-sm:flex-col max-sm:gap-1 max-sm:whitespace-normal max-sm:px-1 max-sm:py-1";
 
 interface Article {
   id: string;
@@ -302,28 +303,28 @@ const ArticlePage = () => {
       />
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background/95 backdrop-blur border-b">
-        <div className="container mx-auto px-4 py-3 max-w-3xl flex items-center justify-between">
-          <Link to="/">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />返回
-            </Button>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={() => setAiView(!aiView)}
-              size="sm"
-              variant={aiView ? "default" : "outline"}
-              className="gap-1.5"
-            >
-              {aiView ? <><Eye className="h-4 w-4" />人类视角</> : <><Bot className="h-4 w-4" />AI 视角</>}
-            </Button>
-            <Button onClick={handleCopyContent} size="sm" variant="ghost">
-              {copied ? <><CheckCircle className="mr-2 h-4 w-4" />已复制</> : <><Copy className="mr-2 h-4 w-4" />复制内容</>}
-            </Button>
-            <Button onClick={handleCopyLink} size="sm">
-              {linkCopied ? <><CheckCircle className="mr-2 h-4 w-4" />已复制</> : <><Share2 className="mr-2 h-4 w-4" />复制链接</>}
-            </Button>
-          </div>
+        <div
+          role="group"
+          aria-label="文章操作"
+          className="container mx-auto grid max-w-3xl grid-cols-4 gap-1 px-3 py-2 sm:flex sm:items-center sm:gap-2 sm:px-4 sm:py-3"
+        >
+          <Button asChild variant="ghost" size="sm" className={`${toolbarButton} sm:mr-auto sm:gap-4`}>
+            <Link to="/"><ArrowLeft />返回</Link>
+          </Button>
+          <Button
+            onClick={() => setAiView(!aiView)}
+            size="sm"
+            variant={aiView ? "default" : "outline"}
+            className={`${toolbarButton} sm:gap-1.5`}
+          >
+            {aiView ? <><Eye />人类视角</> : <><Bot />AI 视角</>}
+          </Button>
+          <Button onClick={handleCopyContent} size="sm" variant="ghost" className={`${toolbarButton} sm:gap-4`}>
+            {copied ? <><CheckCircle />已复制</> : <><Copy />复制内容</>}
+          </Button>
+          <Button onClick={handleCopyLink} size="sm" className={`${toolbarButton} sm:gap-4`}>
+            {linkCopied ? <><CheckCircle />已复制</> : <><Share2 />复制链接</>}
+          </Button>
         </div>
       </div>
 
@@ -391,7 +392,7 @@ const ArticlePage = () => {
               ) : (
                 <span className="text-sm text-muted-foreground">无原文链接</span>
               )}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button onClick={handleCopyContent} variant="ghost" size="sm">
                   {copied ? <><CheckCircle className="mr-2 h-4 w-4" />已复制</> : <><Copy className="mr-2 h-4 w-4" />复制全文</>}
                 </Button>

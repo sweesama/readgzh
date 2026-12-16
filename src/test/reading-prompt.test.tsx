@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import AIGuideSection from "@/components/home/AIGuideSection";
@@ -92,6 +92,26 @@ describe("sharing an extracted article with a chat", () => {
     await waitFor(() => expect(copy).toHaveBeenLastCalledWith(link));
     fireEvent.click(screen.getByRole("button", { name: "复制全文" }));
     await waitFor(() => expect(copy).toHaveBeenLastCalledWith(expect.stringContaining("用于测试的正文")));
+  });
+
+  it("keeps article actions available in both views and copies the current text", async () => {
+    const copy = vi.fn().mockResolvedValue(undefined);
+    installClipboard(copy);
+    render(
+      <HelmetProvider><MemoryRouter initialEntries={["/s/test-slug"]}>
+        <Routes><Route path="/s/:slug" element={<ArticlePage />} /></Routes>
+      </MemoryRouter></HelmetProvider>
+    );
+    const actions = within(await screen.findByRole("group", { name: "文章操作" }));
+    expect(actions.getByRole("link", { name: "返回" })).toHaveAttribute("href", "/");
+    fireEvent.click(actions.getByRole("button", { name: "AI 视角" }));
+    expect(screen.queryByRole("button", { name: "复制提问和链接" })).toBeNull();
+    expect(actions.getByRole("button", { name: "复制链接" })).toBeEnabled();
+    fireEvent.click(actions.getByRole("button", { name: "复制内容" }));
+    await actions.findByRole("button", { name: "已复制" });
+    expect(copy).toHaveBeenCalledWith(expect.stringContaining("用于测试的正文"));
+    fireEvent.click(actions.getByRole("button", { name: "人类视角" }));
+    expect(screen.getByRole("button", { name: "复制提问和链接" })).toBeEnabled();
   });
 
   it("keeps the whole prompt available for manual copy when clipboard access fails", async () => {
