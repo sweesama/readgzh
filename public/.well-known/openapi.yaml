@@ -27,14 +27,15 @@ paths:
       operationId: readgzh.read
       summary: Read a WeChat article by URL
       description: |
-        Provide a WeChat article URL to scrape and extract the full content.
-        If the article is already cached, it redirects to the cached version (no credits consumed).
-        New articles are scraped, cached, and returned.
+        Provide a public WeChat article URL or an existing cached article slug.
+        New extractions create publicly accessible copies. Only submit articles you may share.
+        Cached reads consume zero credits and remain subject to rate limits.
+        Check the author, original URL and end of the body before summarizing.
       parameters:
         - name: url
           in: query
           required: false
-          description: WeChat article URL (mp.weixin.qq.com)
+          description: Full WeChat article URL. Supply the complete value once and let the query builder encode it.
           schema:
             type: string
             example: https://mp.weixin.qq.com/s/example
@@ -44,7 +45,7 @@ paths:
           description: Article slug for reading a cached article
           schema:
             type: string
-            example: minicpm-o-4-5
+            example: 0oYf5WLZHdLpBoNUO1tePQ
         - name: part
           in: query
           required: false
@@ -62,13 +63,13 @@ paths:
         - name: format
           in: query
           required: false
-          description: Set to 'text' for plain Markdown (recommended for AI); omit for HTML
+          description: Ordinary reads default to UTF-8 Markdown unless the key has a saved format. Explicit 'text' requests Markdown and 'html' requests HTML. Summary mode returns JSON.
           schema:
             type: string
             enum: [text, html]
       responses:
         '200':
-          description: Article content (HTML or Markdown depending on format parameter)
+          description: Markdown in text/plain by default, optional HTML, or JSON for summary mode. Headers vary by response.
           headers:
             X-Powered-By:
               description: Fixed value "ReadGZH (readgzh.site)"
