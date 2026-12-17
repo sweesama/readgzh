@@ -61,6 +61,7 @@ const CookiesPage = () => (
         </Section>
 
         <Section icon={BarChart3} title="3. 分析 Cookie">
+          <p><strong>Microsoft Clarity · 可选的会话回放设置</strong> 是否允许本站与 Microsoft Clarity 在部分公开页面使用 Cookie（_clck、_clsk）和设备、点击及滚动数据，生成热图和遮盖文字的会话回放以改进导航？广告存储关闭。选择在本机保存 90 天，可随时在此拒绝或撤回。 <a href="https://privacy.microsoft.com/privacystatement" rel="noreferrer">微软隐私声明</a></p>
           <p>
             我们使用 <strong className="text-foreground">Google Analytics</strong> 收集匿名访问数据，
             包括页面浏览、停留时长、来源渠道，用于了解整体使用趋势。

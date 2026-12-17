@@ -85,6 +85,7 @@ const PrivacyPage = () => (
             <li><strong className="text-foreground">Stripe</strong>（支付处理）</li>
             <li><strong className="text-foreground">Cloudflare</strong>（CDN 与图片代理）</li>
             <li><strong className="text-foreground">Google Analytics</strong>（匿名访问分析）</li>
+            <li><p><strong>Microsoft Clarity · 可选的会话回放设置</strong> 是否允许本站与 Microsoft Clarity 在部分公开页面使用 Cookie（_clck、_clsk）和设备、点击及滚动数据，生成热图和遮盖文字的会话回放以改进导航？广告存储关闭。选择在本机保存 90 天，可随时在此拒绝或撤回。 <a href="https://privacy.microsoft.com/privacystatement" rel="noreferrer">微软隐私声明</a></p></li>
             <li><strong className="text-foreground">Mailgun</strong>（事务性邮件发送）</li>
           </ul>
         </Section>
