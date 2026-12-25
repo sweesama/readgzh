@@ -138,12 +138,12 @@ function useSearchArticlesTool() {
   useWebMCP({
     name: 'search_articles',
     description:
-      'Search cached WeChat articles by keyword. Searches in article titles and content. Returns matching articles with text snippets showing where the keyword appears.',
+      'Search cached WeChat articles by keyword. Searches in article titles. Returns matching articles with text snippets showing where the keyword appears.',
     inputSchema: {
       query: z
         .string()
         .min(1)
-        .describe('Search keyword to find in article titles or content'),
+        .describe('Search keyword to find in article titles'),
       limit: z
         .number()
         .min(1)

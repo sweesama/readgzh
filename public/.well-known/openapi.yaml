@@ -141,7 +141,7 @@ paths:
       operationId: readgzh.search
       summary: Search cached WeChat articles by keyword
       description: |
-        Search previously cached articles by keyword. Searches in article titles and content.
+        Search previously cached articles by keyword. Searches in article titles.
         Returns matching articles with metadata. Does not consume credits.
       parameters:
         - name: q

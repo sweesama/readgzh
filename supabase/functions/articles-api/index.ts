@@ -200,9 +200,9 @@ Deno.serve(async (req) => {
         );
       }
 
-      // Index-friendly search RPC (forces trigram index usage; a plain
-      // `.or(title.ilike,content.ilike)` seq-scans + detoasts every article
-      // body and hits the Postgres statement timeout on rare keywords).
+      // Title-only search RPC backed by the small title trigram index.
+      // Article bodies are not searched: indexing them cost ~600 MB and
+      // slowed every article insert.
       const safeQuery = query.slice(0, 100);
       const { data: searchResult, error } = await supabase.rpc("search_public_articles", {
         p_query: safeQuery,
@@ -212,9 +212,8 @@ Deno.serve(async (req) => {
 
       if (error) {
         console.error("[articles-api] search db_error:", error);
-        // Content searches for very short or common terms can exceed the
-        // database statement timeout. Fall back to the much smaller title
-        // index so users still receive useful results instead of a 500.
+        // If the RPC fails, query the title index directly so users still
+        // receive results instead of a 500.
         const escapedQuery = safeQuery.replace(/[\\%_]/g, (char) => `\\${char}`);
         const { data: fallbackArticles, error: fallbackError } = await supabase
           .from("articles")

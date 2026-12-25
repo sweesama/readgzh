@@ -48,7 +48,7 @@
     },
     {
       "name": "readgzh.search",
-      "description": "Search cached WeChat articles by keyword in titles and content. Returns matching slugs and snippets.",
+      "description": "Search cached WeChat articles by keyword in titles. Returns matching slugs and snippets.",
       "inputSchema": {
         "type": "object",
         "properties": {

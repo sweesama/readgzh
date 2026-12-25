@@ -7,7 +7,7 @@ export default defineTool({
   name: "readgzh_search",
   title: "Search cached articles",
   description:
-    "Search WeChat articles already cached by ReadGZH, by keyword in title or content (Chinese or English). Returns matching titles and slugs; read one with readgzh_get.",
+    "Search WeChat articles already cached by ReadGZH, by keyword in the title (Chinese or English). Returns matching titles and slugs; read one with readgzh_get.",
   inputSchema: {
     query: z.string().describe("Search keyword"),
     limit: z.number().optional().describe("Maximum results, default 5, capped at 20"),

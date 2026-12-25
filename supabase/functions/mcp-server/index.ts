@@ -206,13 +206,13 @@ mcp.tool("readgzh.list", {
 // Tool 3: Search articles by keyword
 mcp.tool("readgzh.search", {
   description:
-    "Search cached WeChat articles by keyword via ReadGZH. Searches in article titles and content. Returns matching articles with snippets.",
+    "Search cached WeChat articles by keyword via ReadGZH. Searches in article titles. Returns matching articles with snippets.",
   inputSchema: {
     type: "object" as const,
     properties: {
       query: {
         type: "string",
-        description: "Search keyword to find in article titles or content",
+        description: "Search keyword to find in article titles",
       },
       limit: {
         type: "number",

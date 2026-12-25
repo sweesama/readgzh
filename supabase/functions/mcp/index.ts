@@ -285,7 +285,7 @@ import { z as z2 } from "npm:zod@^3.25.76";
 var search_default = defineTool2({
   name: "readgzh_search",
   title: "Search cached articles",
-  description: "Search WeChat articles already cached by ReadGZH, by keyword in title or content (Chinese or English). Returns matching titles and slugs; read one with readgzh_get.",
+  description: "Search WeChat articles already cached by ReadGZH, by keyword in the title (Chinese or English). Returns matching titles and slugs; read one with readgzh_get.",
   inputSchema: {
     query: z2.string().describe("Search keyword"),
     limit: z2.number().optional().describe("Maximum results, default 5, capped at 20")
