@@ -44,7 +44,7 @@
       {
         "name": "readgzh_search",
         "title": "Search cached articles",
-        "description": "Search WeChat articles already cached by ReadGZH, by keyword in title or content (Chinese or English). Returns matching titles and slugs; read one with readgzh_get.",
+        "description": "Search WeChat articles already cached by ReadGZH, by keyword in the title (Chinese or English). Returns matching titles and slugs; read one with readgzh_get.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
