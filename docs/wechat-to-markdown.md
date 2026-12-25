@@ -2,7 +2,7 @@
 
 已有公众号文章链接，希望提取正文给 AI、存成 `.md` 文件，或者放进自己的笔记，可以使用 ReadGZH 的 `format=text` 输出。这里的方向是“公众号文章 → Markdown 正文”，不是把 Markdown 排版后发布到公众号。
 
-ReadGZH 是云端提取工具，负责提供文章内容；摘要、比较和事实判断由后续使用的 AI 与使用者完成。本文由 ReadGZH 项目维护，示例于 2026-09-12 验证。
+ReadGZH 是云端提取工具，负责提供文章内容；摘要、比较和事实判断由后续使用的 AI 与使用者完成。本文由 ReadGZH 项目维护，示例于 2026-12-25 验证。
 
 ## 只读一篇文章，需要配置 MCP 吗？
 
@@ -26,16 +26,18 @@ https://api.readgzh.site/rd?s=文章标识&format=text
 
 ### 一个可复核的输出例子
 
-使用已缓存的公开文章 [GEO还没搞明白，同行已经在做AEO了](https://api.readgzh.site/rd?s=0oYf5WLZHdLpBoNUO1tePQ&format=text)，本次请求返回 HTTP 200。开头为：
+使用已缓存的公开文章 [赛博贱籍：为什么我的AI不配读公众号？给你的龙虾也免费开个眼。](https://api.readgzh.site/rd?s=J26abMNMIvXnwNQ79RqY0Q&format=text)，本次请求返回 HTTP 200。开头为：
 
 ```markdown
-# GEO还没搞明白，同行已经在做AEO了
+# 赛博贱籍：为什么我的AI不配读公众号？给你的龙虾也免费开个眼。
 
-**作者：** 阿然的奇思妙想
-**发布时间：** 2026-09-08 17:57
+> Extraction service: [ReadGZH](https://readgzh.site) · Original authorship remains with the WeChat account.
+
+**作者：** 奇怪又浪漫的古典诗人
+**发布时间：** 2026-03-09 23:33
 ```
 
-这是格式示例，不代表我们认可文章中的 AEO/GEO 结论，也不是提取成功率测试。该响应的 Content-Type 实测为 `text/plain; charset=utf-8`，正文使用 Markdown 语法；集成时不要仅因它不是 `text/markdown` 就判定失败。
+这是格式示例，不是提取成功率测试。文中历史额度与接入方式请以当前文档和定价页为准。该响应的 Content-Type 实测为 `text/plain; charset=utf-8`，正文使用 Markdown 语法；集成时不要仅因它不是 `text/markdown` 就判定失败。
 
 ## 开发者如何从原始微信链接取得正文？
 

@@ -137,7 +137,7 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
       <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-background" />
       <div className="relative container mx-auto px-4 pt-20 pb-12 md:pt-28 md:pb-16">
         <div className="max-w-3xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6">
             <img
               src="/logo.png"
               alt="ReadGZH logo"
@@ -147,8 +147,9 @@ const HeroSection = ({ initialUrl = "" }: HeroSectionProps) => {
               decoding="async"
               className="h-10 w-10 sm:h-14 sm:w-14 md:h-16 md:w-16 shrink-0"
             />
-            <h1 className="text-base min-[365px]:text-lg sm:text-3xl md:text-4xl lg:text-5xl font-bold text-foreground tracking-tight text-balance">
-              ReadGZH <span className="text-muted-foreground">—</span> 微信文章 AI 阅读器
+            <h1 className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-2xl sm:text-3xl lg:text-4xl leading-tight font-bold text-foreground tracking-tight">
+              <span className="whitespace-nowrap">ReadGZH <span className="hidden sm:inline text-muted-foreground">—</span></span>
+              <span className="whitespace-nowrap">微信文章 AI 阅读器</span>
             </h1>
           </div>
 

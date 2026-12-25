@@ -4,7 +4,7 @@
 export const API_BASE = "https://api.readgzh.site";
 export const KEY_PLACEHOLDER = "sk_live_你的Key";
 /** A cached public article: reading it costs 0 credits. */
-export const SAMPLE_ARTICLE_SLUG = "0oYf5WLZHdLpBoNUO1tePQ";
+export const SAMPLE_ARTICLE_SLUG = "J26abMNMIvXnwNQ79RqY0Q";
 
 export function isWechatArticleUrl(input: string): boolean {
   return /(^|[/.])weixin\.qq\.com\//.test(input.trim());

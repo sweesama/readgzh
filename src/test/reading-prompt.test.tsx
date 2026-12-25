@@ -63,7 +63,7 @@ describe("sharing an extracted article with a chat", () => {
     const copy = vi.fn().mockResolvedValue(undefined);
     installClipboard(copy);
     render(<MemoryRouter><AIGuideSection /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: /GEO还没/ })).toHaveAttribute("href", sampleReadUrl);
+    expect(screen.getByRole("link", { name: /赛博贱籍/ })).toHaveAttribute("href", sampleReadUrl);
     expect(screen.getByRole("link", { name: /核对 AI/ })).toHaveAttribute("href", "/guides/ai-read-wechat#check-reading");
     fireEvent.click(screen.getByRole("button", { name: "复制示例提问" }));
     await screen.findByText(/已复制，粘贴/);
@@ -71,7 +71,7 @@ describe("sharing an extracted article with a chat", () => {
     const text = copy.mock.calls[0][0];
     expect(text).not.toMatch(/xxxxx|把微信文章链接粘贴在这里|sk_live_|\?key=/);
     expect(text).toContain("正文不全");
-    expect(text).toContain("「数据来源」的最后一项");
+    expect(text).toContain("文末关于技术初衷的原句");
     expect(text).not.toMatch(/言曦引擎|2026 Q2/);
   });
 

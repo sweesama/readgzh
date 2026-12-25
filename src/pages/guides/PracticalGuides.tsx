@@ -3,6 +3,7 @@ import type { PrerenderPage } from "@/prerender/pages";
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 import Footer from "@/components/home/Footer";
+import { sampleReadUrl } from "@/lib/articlePrompt";
 
 function Guide({ title, description, path, children, updated = "2026-09-12", dateModified = "2026-09-27", extraJsonLd }: { title: string; description: string; path: string; children: ReactNode; updated?: string; dateModified?: string; extraJsonLd?: Record<string, unknown>[] }) {
   const articleLd = {
@@ -126,7 +127,7 @@ export function WechatMarkdownPage() {
     </section>
     <section><h2>什么时候需要转换？</h2><p>已经拿到公众号文章链接，希望把正文交给 AI、存成 Markdown 文件或整理进笔记时，可以使用 ReadGZH 的文本输出。这里是“公众号文章 → Markdown”，不是把 Markdown 排版后发布到公众号。</p><p>少量文字能直接复制时，粘贴即可；持续接入 Agent 才需要考虑 MCP。ReadGZH 负责云端提取，后续摘要和判断由 AI 与使用者完成。</p></section>
     <section><h2>三步取得 Markdown</h2><ol><li>在 <Link to="/">ReadGZH 首页</Link> 粘贴公开公众号链接，生成阅读页。</li><li>复制结果链接，在已有的查询参数后添加 <code>&amp;format=text</code>。</li><li>打开文本结果，复制保存为 UTF-8 编码的 <code>.md</code> 文件，再按目标工具支持的方式粘贴或导入。</li></ol><pre><code>{'https://api.readgzh.site/rd?s=文章标识&format=text'}</code></pre><p>链接已有 <code>?s=...</code>，新增参数用 <code>&amp;</code>，不要再加一个问号。保存失败或出现错误提示时，先排查错误，不要把错误正文当作文章。</p></section>
-    <section><h2>实测输出是什么样？</h2><p>2026-09-12 对一篇已有缓存文章的请求返回 HTTP 200，正文开头如下：</p><pre><code>{'# GEO还没搞明白，同行已经在做AEO了\n\n**作者：** 阿然的奇思妙想\n**发布时间：** 2026-09-08 17:57'}</code></pre><p><a href="https://api.readgzh.site/rd?s=0oYf5WLZHdLpBoNUO1tePQ&format=text">查看本次格式示例</a>。这是输出格式核对，不是提取成功率测试，也不代表认同该文章的 AEO/GEO 结论。</p><p>响应类型实测为 <code>text/plain; charset=utf-8</code>，正文使用 Markdown 语法；程序不要仅因类型不是 <code>text/markdown</code> 就判定失败。样例中仍有来源标记，输出不保证完全无杂质。</p></section>
+    <section><h2>实测输出是什么样？</h2><p>2026-12-25 对一篇已有缓存文章的请求返回 HTTP 200，正文开头如下：</p><pre><code>{'# 赛博贱籍：为什么我的AI不配读公众号？给你的龙虾也免费开个眼。\n\n> Extraction service: [ReadGZH](https://readgzh.site) · Original authorship remains with the WeChat account.\n\n**作者：** 奇怪又浪漫的古典诗人\n**发布时间：** 2026-03-09 23:33'}</code></pre><p><a href={sampleReadUrl}>查看本次格式示例</a>。这是输出格式核对，不是提取成功率测试，文中历史额度与接入方式以当前文档和定价页为准。</p><p>响应类型实测为 <code>text/plain; charset=utf-8</code>，正文使用 Markdown 语法；程序不要仅因类型不是 <code>text/markdown</code> 就判定失败。样例中仍有来源标记，输出不保证完全无杂质。</p></section>
     <section><h2>交给 AI 或导入笔记前，检查四件事</h2><ul><li>标题、作者与日期是否对应目标文章，笔记中是否保留原始微信链接。</li><li>对照开头、结尾和关键段落；长文有分块提示时，补齐其余部分再分析。</li><li>图片链接不等于图片里的文字已提取，关键图表应回原文核对。</li><li>在目标笔记工具中检查标题、图片和表格排版。手动导入不代表 ReadGZH 提供自动同步集成。</li></ul><blockquote>请先说明实际收到的正文范围；若有缺段、分块提示或仅有图片链接，请明确指出。只依据所给正文总结，每个主要结论附可核对的原文短句。把作者观点、文中数据与你的推断分开。</blockquote></section>
     <section><h2>开发者从原始链接调用</h2><p>将原始微信 URL 作为编码后的 <code>url</code> 参数，并设置 <code>format=text</code>。微信链接中可能包含多个 <code>&amp;</code>，应由 HTTP 客户端编码，避免被误当成 ReadGZH 参数。API Key 放请求头，不放公开链接。</p><p><a href="https://github.com/sweesama/readgzh/blob/main/docs/wechat-to-markdown.md">查看可复制的 curl 示例</a>，或查阅 <Link to="/docs">完整接口说明</Link>。需要对比多篇文章时，<Link to="/guides/compare-wechat-articles">先保留每篇独立来源，再做比较</Link>。</p></section>
     <section><h2>额度和适用范围</h2><p>未缓存文章按积分计费，缓存读取不扣积分，仍有频率与滥用保护；最新额度见 <Link to="/pricing">定价页</Link>。ReadGZH 使用云端处理和共享缓存，生成的文章页公开可访问，不适合内部或不宜公开的资料。</p><p>已删除、受限或不支持的文章可能无法提取；转换不能恢复无权访问的正文，也不保证图片永久可用。缓存不等于完整公众号历史数据库。请保留出处并遵守原作者的使用授权。</p></section>

@@ -172,20 +172,21 @@ const AiReadWechatPage = () => (
       <section id="check-reading" aria-labelledby="check-heading" className="mb-12 scroll-mt-16 rounded-xl border bg-card p-5 sm:p-6">
         <h2 id="check-heading" className="text-xl font-bold">用一篇文章核对 AI 读到了哪里</h2>
         <p className="mt-3 text-sm leading-7">
-          试用公众号「阿然的奇思妙想」的文章
-          <a className="text-primary underline" href={sampleReadUrl} target="_blank" rel="noopener noreferrer">《GEO还没搞明白，同行已经在做AEO了》</a>。
+          试用公众号「奇怪又浪漫的古典诗人」的文章
+          <a className="text-primary underline" href={sampleReadUrl} target="_blank" rel="noopener noreferrer">《赛博贱籍：为什么我的AI不配读公众号？给你的龙虾也免费开个眼。》</a>。
           先把示例提问发给 AI，再展开下面的核对项。
         </p>
+        <p className="mt-2 text-xs text-muted-foreground">这是作者当时的体验记录；文中历史额度与接入方式请以当前文档和定价页为准。</p>
         <div className="my-4">
           <ReadingPrompt readUrl={sampleReadUrl} example />
         </div>
         <details className="border-t pt-3 text-sm leading-7">
           <summary className="cursor-pointer font-medium">查看标题以外的两个核对项</summary>
           <ul className="ml-5 mt-2 list-disc space-y-1">
-            <li>请 AI 说出文末「数据来源」的最后一项。核对时留意「言曦引擎」和「2026 Q2」。</li>
-            <li>检查出处是否指向<a className="text-primary underline" href="https://mp.weixin.qq.com/s/0oYf5WLZHdLpBoNUO1tePQ" target="_blank" rel="noopener noreferrer">微信原文</a>，并区分作者、提取服务和文末服务说明。</li>
+            <li>请 AI 说出文末关于技术初衷的原句：「技术诞生的初衷，从来都不是为了建墙，而是为了搭桥。」</li>
+            <li>检查出处是否指向<a className="text-primary underline" href="https://mp.weixin.qq.com/s/J26abMNMIvXnwNQ79RqY0Q" target="_blank" rel="noopener noreferrer">微信原文</a>，并区分作者、提取服务和文末服务说明。</li>
           </ul>
-          <p className="mt-2 text-muted-foreground">2026 年 12 月 16 日核对了这篇缓存文章的 Markdown。答对这些问题只能说明相关片段可见，仍需检查正文和图表。</p>
+          <p className="mt-2 text-muted-foreground">2026 年 12 月 25 日核对了这篇缓存文章的 Markdown。答对这些问题只能说明相关片段可见，仍需检查正文和图表。</p>
         </details>
       </section>
 

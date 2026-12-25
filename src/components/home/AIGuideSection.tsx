@@ -18,10 +18,11 @@ const AIGuideSection = () => (
           <p className="text-xs font-medium text-muted-foreground mb-1">用一篇已缓存的文章试试</p>
           <a href={sampleReadUrl} target="_blank" rel="noopener noreferrer"
             className="text-base font-medium text-primary underline-offset-4 hover:underline">
-            GEO还没搞明白，同行已经在做AEO了
+            赛博贱籍：为什么我的AI不配读公众号？给你的龙虾也免费开个眼。
             <ArrowUpRight className="inline-block ml-1 h-4 w-4" aria-hidden />
           </a>
-          <p className="text-sm text-muted-foreground mt-1">阿然的奇思妙想 · 2026 年 9 月 8 日</p>
+          <p className="text-sm text-muted-foreground mt-1">奇怪又浪漫的古典诗人 · 2026 年 3 月 9 日</p>
+          <p className="text-xs text-muted-foreground mt-1">这是作者当时的体验记录；文中历史额度与接入方式请以当前文档和定价页为准。</p>
         </div>
         <ReadingPrompt readUrl={sampleReadUrl} example />
       </div>

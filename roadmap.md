@@ -1,5 +1,13 @@
 # Agent channel improvements
 
+# Homepage headline and owner article example
+
+- [x] Keep the headline's Chinese phrase together on desktop and mobile — checked at 320, 390, 768, 1119 and 1280px without horizontal overflow.
+- [x] Replace public examples and verification prompts with the owner's cached article, keeping historical pricing clearly separated from current rules.
+- [x] Check responsive presentation, prompt copying, sample API response (200), all 92 tests and production prerendered output.
+- [ ] Release updated pages — waits for the owner to Publish.
+- [ ] Confirm Dot's actual MCP connection — waits for the owner's client credits to renew; generic initialize currently returns 200.
+
 # Formula feedback
 
 - [x] Restore inline/block WeChat formula source before sanitization; 10 regression tests and the production Deno DOM extraction/Markdown fixture passed. The user's original article URL was not provided, and already-stripped cached formulas cannot be reconstructed automatically.
